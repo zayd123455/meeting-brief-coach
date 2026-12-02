@@ -99,6 +99,25 @@ It was tidy but flat. These make it feel finished:
 - **No briefs yet** is a dashed outline of a sheet, not a bare sentence.
 - A new brief rises into place once. No other motion.
 
+## Fourth pass (2 December): tabs, starters, prep, print
+
+- **Three tabs under the green band:** Briefs, Prep, Coach. They sit on the
+  band as plain words; the current one is underlined in `--mark`. The page is
+  one column again, 820px at most, so it scrolls like a normal page.
+- **Briefs tab:** New meeting, then the briefs.
+- **Prep tab:** one large box, "Tell us about your next meeting", then saved
+  prep notes as sheets of paper like briefs. A prep sheet has To do (with the
+  source in mono), Questions to ask, and Watch for (from my past briefs,
+  marked with the fix arrow).
+- **Coach tab:** the add-a-link row, then **Your sources** (mine, newest
+  first), then **Starter sources**, all 20 listed, not folded. A starter row
+  has a switch on the right instead of Remove, and its title links to the
+  real page. A switched-off row is 55% opacity.
+- **The switch** is a real checkbox styled as a 40 by 24 pill: `--line` when
+  off, `--good` when on.
+- **Print:** each sheet has a quiet Print button. Printing shows only that
+  sheet: white page, black text, no band, no buttons, the highlighter kept.
+
 ## States
 
 Every state in PROPOSAL.md has a designed look: signed out, empty ("Your coach
