@@ -7,7 +7,9 @@
 //   read_failed  : a link we should be able to read, but the page failed
 //                  (404, timeout, paywall, almost no text)
 
-import { lookup } from "node:dns/promises";
+import dns from "node:dns";
+import http from "node:http";
+import https from "node:https";
 import { requireUser, unauthorized } from "./_auth.js";
 
 const MAX_TEXT = 20000;    // longest text we keep from one page
@@ -111,12 +113,24 @@ export function isPrivateAddress(ip) {
       const high = parseInt(hex[1], 16), low = parseInt(hex[2], 16);
       return isPrivateAddress([high >> 8, high & 255, low >> 8, low & 255].join("."));
     }
-    if (text.startsWith("::")) return true;            // :: and ::1 and the like
-    const first = parseInt(text.split(":")[0], 16);
-    if (Number.isNaN(first)) return true;
-    if ((first & 0xfe00) === 0xfc00) return true;      // fc00::/7  private
-    if ((first & 0xffc0) === 0xfe80) return true;      // fe80::/10 link-local
-    if ((first & 0xff00) === 0xff00) return true;      // ff00::/8  multicast
+    // Spell out the eight 16-bit groups (:: stands for the missing zeros).
+    const [head, tail] = text.split("::");
+    const front = head ? head.split(":") : [];
+    const back = tail ? tail.split(":") : [];
+    const g = text.includes("::")
+      ? [...front, ...Array(8 - front.length - back.length).fill("0"), ...back]
+      : front;
+    const n = g.map((x) => parseInt(x, 16));
+    if (n.length !== 8 || n.some(Number.isNaN)) return true;
+    if (n[0] === 0) return true;                       // ::/8  unspecified, loopback, old mapped forms
+    if ((n[0] & 0xfe00) === 0xfc00) return true;       // fc00::/7  private
+    if ((n[0] & 0xffc0) === 0xfe80) return true;       // fe80::/10 link-local
+    if ((n[0] & 0xff00) === 0xff00) return true;       // ff00::/8  multicast
+    if (n[0] === 0x64 && n[1] === 0xff9b) return true; // 64:ff9b::/96 and 64:ff9b:1::/48 NAT64 (carry IPv4)
+    if (n[0] === 0x2002) return true;                  // 2002::/16 6to4 (carries IPv4)
+    if (n[0] === 0x2001 && n[1] === 0) return true;    // 2001::/32 Teredo (carries IPv4)
+    if (n[0] === 0x2001 && n[1] === 0xdb8) return true;// 2001:db8::/32 documentation
+    if (n[0] === 0x100 && n[1] === 0 && n[2] === 0 && n[3] === 0) return true; // 100::/64 discard
     return false;
   }
 
@@ -131,43 +145,64 @@ export function isPrivateAddress(ip) {
     || a >= 224;                                             // multicast and reserved
 }
 
-// Full check before we fetch a URL: the link itself, then every address its
-// host name points to. Returns "ok", "invalid" (not a link we read) or
-// "failed" (the host name did not resolve).
-// Still NOT covered: the DNS answer could change between this check and the
-// request (DNS rebinding); fixing that would need pinning the checked address.
-async function checkTarget(url) {
-  if (!checkUrl(url.href).ok) return "invalid";
-  try {
-    const addresses = await lookup(url.hostname, { all: true });
-    if (addresses.length === 0) return "failed";
-    if (addresses.some((a) => isPrivateAddress(a.address))) return "invalid";
-    return "ok";
-  } catch (err) {
-    return "failed";
-  }
+// A DNS lookup that refuses private addresses. We hand this to http(s).request
+// as its `lookup` option, so the check runs on the connection itself: the
+// socket can only connect to an address that passed isPrivateAddress.
+export function safeLookup(hostname, options, callback) {
+  dns.lookup(hostname, { ...options, all: true }, (err, addresses) => {
+    if (err) return callback(err);
+    if (addresses.length === 0 || addresses.some((a) => isPrivateAddress(a.address))) {
+      const refused = new Error("private address");
+      refused.code = "PRIVATE_ADDRESS";
+      return callback(refused);
+    }
+    if (options && options.all) return callback(null, addresses);
+    callback(null, addresses[0].address, addresses[0].family);
+  });
 }
 
-// Read a response body, but stop at MAX_BYTES so a huge page cannot use up
-// the function's memory. Returns the text, or null if the body is too big.
-async function readLimited(response) {
-  const declared = Number(response.headers.get("content-length"));
-  if (declared > MAX_BYTES) return null;
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let text = "";
-  let bytes = 0;
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    bytes += value.length;
-    text += decoder.decode(value, { stream: true });
-    if (bytes >= MAX_BYTES) {
-      await reader.cancel();     // enough: stop downloading
-      break;
-    }
-  }
-  return text;
+// Fetch ONE page without following redirects. Resolves to { status, headers,
+// body }. The body is only read for a 2xx HTML page, and downloading stops at
+// MAX_BYTES. Rejects on a timeout, a network error, a private address
+// (code PRIVATE_ADDRESS) or a page that says it is over 3 MB (code TOO_BIG).
+export function getPage(url) {
+  return new Promise((resolve, reject) => {
+    const client = url.protocol === "https:" ? https : http;
+    const request = client.request(url, {
+      method: "GET",
+      lookup: safeLookup,
+      headers: { "User-Agent": BROWSER_AGENT, "Accept": "text/html,application/xhtml+xml" },
+      signal: AbortSignal.timeout(10000)       // 10 seconds in all
+    }, (res) => {
+      const status = res.statusCode;
+      const headers = res.headers;
+      const isHtml = /text\/html|application\/xhtml/i.test(headers["content-type"] || "");
+      if (status < 200 || status > 299 || !isHtml) {
+        res.destroy();                          // we do not need the body
+        return resolve({ status, headers, body: "" });
+      }
+      if (Number(headers["content-length"]) > MAX_BYTES) {
+        res.destroy();
+        const big = new Error("too big");
+        big.code = "TOO_BIG";
+        return reject(big);
+      }
+      const chunks = [];
+      let bytes = 0;
+      res.on("data", (chunk) => {
+        chunks.push(chunk);
+        bytes += chunk.length;
+        if (bytes >= MAX_BYTES) {               // enough: stop downloading
+          res.destroy();
+          resolve({ status, headers, body: Buffer.concat(chunks).toString("utf8") });
+        }
+      });
+      res.on("end", () => resolve({ status, headers, body: Buffer.concat(chunks).toString("utf8") }));
+      res.on("error", reject);                  // after destroy() the promise is already resolved
+    });
+    request.on("error", reject);
+    request.end();
+  });
 }
 
 export default {
@@ -192,38 +227,27 @@ export default {
     }
 
     try {
-      // Follow redirects ourselves, so every hop gets the full check.
+      // Follow redirects ourselves, so every hop gets the same checks: the
+      // link text here, and the address check inside getPage.
       let current = checked.url;
-      let response;
+      let page;
       for (let hop = 0; ; hop++) {
-        const verdict = await checkTarget(current);
-        if (verdict === "invalid") return Response.json({ error: "invalid_link" }, { status: 400 });
-        if (verdict === "failed") return Response.json({ error: "read_failed" }, { status: 502 });
+        page = await getPage(current);
+        if (page.status < 300 || page.status > 399) break;          // not a redirect
 
-        response = await fetch(current, {
-          redirect: "manual",
-          headers: { "User-Agent": BROWSER_AGENT, "Accept": "text/html,application/xhtml+xml" },
-          signal: AbortSignal.timeout(10000)
-        });
-        if (response.status < 300 || response.status > 399) break;   // not a redirect
-
-        const where = response.headers.get("location");
+        const where = page.headers.location;
         if (!where || hop >= MAX_HOPS) return Response.json({ error: "read_failed" }, { status: 502 });
-        try {
-          current = new URL(where, current);       // Location may be a relative path
-        } catch (err) {
-          return Response.json({ error: "read_failed" }, { status: 502 });
-        }
+        current = new URL(where, current);          // Location may be a relative path
+        if (!checkUrl(current.href).ok) return Response.json({ error: "invalid_link" }, { status: 400 });
       }
-      if (!response.ok) return Response.json({ error: "read_failed" }, { status: 502 });
+      if (page.status < 200 || page.status > 299) return Response.json({ error: "read_failed" }, { status: 502 });
 
-      const kind = (response.headers.get("content-type") || "").toLowerCase();
+      const kind = (page.headers["content-type"] || "").toLowerCase();
       if (!kind.includes("text/html") && !kind.includes("application/xhtml")) {
         return Response.json({ error: "invalid_link" }, { status: 400 });   // a PDF, an image...
       }
 
-      const html = await readLimited(response);
-      if (html === null) return Response.json({ error: "read_failed" }, { status: 502 });
+      const html = page.body;
       const text = extractText(html);
       if (text.length < MIN_TEXT) {
         return Response.json({ error: "read_failed" }, { status: 502 });
@@ -231,6 +255,8 @@ export default {
       const title = extractTitle(html) || current.hostname;
       return Response.json({ type: "article", title, text });
     } catch (err) {
+      // A link that points at a private address is not one we read.
+      if (err && err.code === "PRIVATE_ADDRESS") return Response.json({ error: "invalid_link" }, { status: 400 });
       return Response.json({ error: "read_failed" }, { status: 502 });
     }
   }
