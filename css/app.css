@@ -1,0 +1,146 @@
+/* Meeting Brief Coach: all styling. Colours live ONLY in the two token blocks
+   below (DESIGN.md). Everything else uses var(--name). */
+
+:root {
+  --bg: #FAFAF7;
+  --surface: #FFFFFF;
+  --ink: #16201B;
+  --muted: #5C6660;
+  --line: #E1E4DD;
+  --board: #0F3D2E;
+  --on-board: #F4F7F2;
+  --mark: #FFE45C;
+  --good: #1F7A4D;
+  --fix: #C2372B;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121513;
+    --surface: #1B1F1C;
+    --ink: #ECEFEA;
+    --muted: #A3ADA6;
+    --line: #2C332E;
+    --board: #0F3D2E;
+    --on-board: #F4F7F2;
+    --mark: #6B5A00;
+    --good: #63C08F;
+    --fix: #F0857A;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Geist", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+h1, h2, h3 { font-weight: 600; margin: 0; line-height: 1.2; }
+h1 { font-size: 40px; }
+h2 { font-size: 28px; }
+h3 { font-size: 20px; }
+p { margin: 0; }
+
+.wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+[hidden] { display: none !important; }
+
+/* Header band */
+.band { background: var(--board); color: var(--on-board); }
+.band .wrap {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px;
+}
+.band .name { font-weight: 600; font-size: 20px; }
+.who { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; }
+.who #user-email { font-family: "Geist Mono", ui-monospace, monospace; overflow-wrap: anywhere; }
+
+/* Signed-out view */
+.hero { padding: 48px 0 24px; }
+.hero p { margin-top: 16px; color: var(--muted); }
+
+section { padding: 32px 0 8px; }
+section > h2 { margin-bottom: 12px; }
+.hint { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+
+/* Cards, inputs, buttons */
+.card {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 10px; padding: 16px; margin-bottom: 16px;
+}
+label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 4px; }
+input[type="text"], input[type="email"], input[type="password"], input[type="url"], textarea {
+  width: 100%; font: inherit; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 44px;
+}
+textarea { min-height: 140px; resize: vertical; }
+input[type="file"] { font: inherit; color: var(--ink); max-width: 100%; }
+input:focus-visible, textarea:focus-visible, button:focus-visible {
+  outline: 2px solid var(--board); outline-offset: 2px;
+}
+button {
+  font: inherit; font-weight: 600; min-height: 44px; padding: 0 18px;
+  border-radius: 10px; border: 1px solid var(--board);
+  background: var(--board); color: var(--on-board); cursor: pointer; margin-top: 12px;
+}
+button.plain { background: transparent; color: var(--ink); border-color: var(--line); }
+.band button.plain { color: var(--on-board); border-color: var(--on-board); margin-top: 0; }
+button:disabled { opacity: 0.5; cursor: default; }
+.link-button {
+  background: none; border: none; color: var(--ink); text-decoration: underline;
+  font-weight: 400; padding: 0 4px; margin-top: 8px;
+}
+
+/* Messages sit under the thing that failed */
+.msg { margin-top: 8px; font-size: 16px; min-height: 0; }
+.msg.error { color: var(--fix); }
+.msg.status { color: var(--muted); }
+
+/* Sources */
+.empty { color: var(--muted); }
+.empty strong { color: var(--ink); display: block; font-size: 20px; margin-bottom: 4px; }
+.source {
+  display: flex; align-items: center; gap: 12px; padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.source:first-child { border-top: none; }
+.source .kind {
+  font-family: "Geist Mono", ui-monospace, monospace; font-size: 13px;
+  color: var(--muted); min-width: 84px; text-transform: uppercase;
+}
+.source .title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.source button { margin-top: 0; }
+
+/* A brief: a transcript marked up by a coach */
+.brief h3 { margin-bottom: 4px; }
+.brief .when { font-family: "Geist Mono", ui-monospace, monospace; font-size: 13px; color: var(--muted); }
+.brief h4 { font-size: 16px; font-weight: 600; margin: 20px 0 8px; }
+.brief h4.good { color: var(--good); }
+.brief h4.good::before { content: "\2713\00a0"; }
+.brief h4.fix { color: var(--fix); }
+.brief h4.fix::before { content: "\2192\00a0"; }
+.point { margin: 0 0 16px; }
+.quote {
+  font-family: "Newsreader", Georgia, serif; font-style: italic; font-size: 20px;
+  background: var(--mark); padding: 0 4px;
+  box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  overflow-wrap: anywhere;
+}
+.quote.missing { background: none; }
+.not-found { font-family: "Geist Mono", ui-monospace, monospace; font-size: 13px; color: var(--fix); display: block; margin-top: 4px; }
+.note { margin-top: 6px; }
+.source-name { font-family: "Geist Mono", ui-monospace, monospace; font-size: 13px; color: var(--muted); display: block; overflow-wrap: anywhere; }
+.brief ul { margin: 0; padding-left: 20px; }
+.cut { margin-top: 16px; color: var(--fix); font-size: 13px; }
+
+.footer-space { height: 64px; }
+
+@media (max-width: 480px) {
+  h1 { font-size: 28px; }
+  h2 { font-size: 20px; }
+  .source { flex-wrap: wrap; }
+}

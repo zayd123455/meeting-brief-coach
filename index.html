@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meeting Brief Coach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600&family=Geist+Mono&family=Newsreader:ital@1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+  <!-- The coloured band at the top: always there. -->
+  <header class="band">
+    <div class="wrap">
+      <span class="name">Meeting Brief Coach</span>
+      <div class="who" id="who" hidden>
+        <span id="user-email"></span>
+        <button type="button" class="plain" id="sign-out">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- SIGNED OUT: what it does, and the sign-in box. Nothing else. -->
+  <main class="wrap" id="signed-out" hidden>
+    <div class="hero">
+      <h1>Turn every call into a coaching brief.</h1>
+      <p>Give it advice you trust: articles, YouTube videos and Instagram posts. After a sales call or an interview, upload the transcript. It tells you what went well and what to fix, quoting your own words and the advice it came from.</p>
+    </div>
+    <form class="card" id="auth-form">
+      <h3 id="auth-title">Sign in</h3>
+      <label for="email">Email</label>
+      <input type="email" id="email" autocomplete="email" required>
+      <label for="password">Password</label>
+      <input type="password" id="password" autocomplete="current-password" minlength="6" required>
+      <button type="submit" id="auth-submit">Sign in</button>
+      <button type="button" class="link-button" id="auth-toggle">New here? Create an account</button>
+      <p class="msg" id="auth-msg" role="status"></p>
+    </form>
+  </main>
+
+  <!-- SIGNED IN: the three sections from DESIGN.md go here. -->
+  <main class="wrap" id="signed-in" hidden>
+    <p class="hint" style="margin-top:32px">You are signed in.</p>
+  </main>
+
+  <!-- supabase-js, pinned to one exact version. -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>
