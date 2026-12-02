@@ -1,0 +1,94 @@
+// Reads a YouTube video or an Instagram post for /api/read.
+// It asks one outside service, Supadata, for two things:
+//   1. the transcript (what is said in the video)
+//   2. the metadata (the title, and for Instagram the caption)
+// The key is SUPADATA_API_KEY, set only in Vercel's settings.
+//
+// The link has already been checked by read.js: it is a real youtube.com,
+// youtu.be or instagram.com address. We never fetch the link ourselves here;
+// we only ever call api.supadata.ai.
+
+const API = "https://api.supadata.ai/v1";
+const MAX_TEXT = 20000;     // longest text we keep, same as an article
+const MIN_TEXT = 40;        // less than this is not worth saving
+const POLL_EVERY = 1500;    // ms between checks on a long video
+const POLL_LIMIT = 30;      // give up after about 45 seconds
+
+// One GET to Supadata. Returns { status, data }. Throws on a network error.
+async function ask(path, key) {
+  const response = await fetch(API + path, {
+    headers: { "x-api-key": key },
+    signal: AbortSignal.timeout(20000)
+  });
+  let data = null;
+  try { data = await response.json(); } catch (err) { /* no JSON body */ }
+  return { status: response.status, data };
+}
+
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+// The transcript as plain text, or "" when there is none (for example a photo
+// post, or a video with captions switched off).
+async function getTranscript(url, key) {
+  const first = await ask("/transcript?text=true&mode=auto&url=" + encodeURIComponent(url), key);
+  if (first.status === 200 && first.data) return textOf(first.data.content);
+
+  // A long video comes back as a job to check on.
+  if (first.status === 202 && first.data && first.data.jobId) {
+    for (let i = 0; i < POLL_LIMIT; i++) {
+      await wait(POLL_EVERY);
+      const job = await ask("/transcript/" + encodeURIComponent(first.data.jobId), key);
+      if (!job.data) continue;
+      if (job.data.status === "completed") return textOf(job.data.content);
+      if (job.data.status === "failed") return "";
+    }
+  }
+  return "";
+}
+
+// Supadata returns a string with text=true, but be safe if it sends chunks.
+export function textOf(content) {
+  if (typeof content === "string") return content.trim();
+  if (Array.isArray(content)) return content.map((c) => (c && c.text) || "").join(" ").trim();
+  return "";
+}
+
+// Put the pieces together. Exported so it can be tested without the network.
+export function buildSource(type, meta, transcript) {
+  const m = meta || {};
+  const caption = typeof m.description === "string" ? m.description.trim() : "";
+  const who = m.author && (m.author.displayName || m.author.username);
+
+  let title = typeof m.title === "string" ? m.title.trim() : "";
+  if (!title && type === "instagram") title = who ? "Instagram post by " + who : "Instagram post";
+  if (!title) title = who ? "YouTube video by " + who : "YouTube video";
+
+  // For Instagram the caption is part of the advice, so it goes first.
+  const parts = [];
+  if (type === "instagram" && caption) parts.push(caption);
+  if (transcript) parts.push(transcript);
+  const text = parts.join("\n\n").slice(0, MAX_TEXT);
+
+  if (text.length < MIN_TEXT) return null;
+  return { type, title: title.slice(0, 200), text };
+}
+
+// Called by read.js. Returns { type, title, text }, or throws an Error whose
+// .code is "NO_KEY" (not set up) or "NOTHING" (no transcript and no caption).
+export async function readVideo(url, type) {
+  const key = process.env.SUPADATA_API_KEY;
+  if (!key) throw Object.assign(new Error("no key"), { code: "NO_KEY" });
+
+  // Ask for both at once. The metadata is a nice-to-have: if it fails we
+  // still save the transcript under a plain title.
+  const [transcript, meta] = await Promise.all([
+    getTranscript(url, key),
+    ask("/metadata?url=" + encodeURIComponent(url), key)
+      .then((r) => (r.status === 200 ? r.data : null))
+      .catch(() => null)
+  ]);
+
+  const source = buildSource(type, meta, transcript);
+  if (!source) throw Object.assign(new Error("nothing to read"), { code: "NOTHING" });
+  return source;
+}

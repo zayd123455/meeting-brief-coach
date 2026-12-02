@@ -16,7 +16,7 @@ const sourceMsg = document.getElementById("source-msg");
 // The exact wording from PROPOSAL.md.
 const MSG_INVALID_LINK = "That is not a link I can read. Try an article, a YouTube video or an Instagram post.";
 const MSG_LINK_ERROR = "Could not read that page.";
-const MSG_NOT_READY = "YouTube and Instagram links are not switched on yet. Paste the text instead.";
+const MSG_NOT_SET_UP = "Video links are not set up on this site yet. Paste the text instead.";
 
 // Draw the list. Everything goes in with textContent, only text nodes, so page text cannot become markup.
 function drawSources(rows) {
@@ -101,7 +101,7 @@ async function readLink(url) {
     let code = "";
     try { code = (await response.json()).error; } catch (err) { /* no body */ }
     if (code === "invalid_link") setMsg(linkMsg, MSG_INVALID_LINK, "error");
-    else if (code === "not_ready") setMsg(linkMsg, MSG_NOT_READY, "error");
+    else if (code === "not_set_up") setMsg(linkMsg, MSG_NOT_SET_UP, "error");
     else if (code === "unauthorized") setMsg(linkMsg, "Please sign in again.", "error");
     else setMsg(linkMsg, MSG_LINK_ERROR, "error");
     return null;
@@ -118,8 +118,10 @@ linkForm.addEventListener("submit", async (event) => {
     setMsg(linkMsg, MSG_INVALID_LINK, "error");
     return;
   }
-  const isVideo = /youtube\.com|youtu\.be/i.test(url);
-  const working = isVideo ? "Reading the video…" : "Reading the page…";
+  // Say what is being read. A long video can take up to a minute.
+  let working = "Reading the page…";
+  if (/youtube\.com|youtu\.be/i.test(url)) working = "Reading the video…";
+  if (/instagram\.com/i.test(url)) working = "Reading the post…";
   linkButton.disabled = true;
   linkButton.textContent = working;
   setMsg(linkMsg, working, "status");

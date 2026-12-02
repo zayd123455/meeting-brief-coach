@@ -10,3 +10,4 @@ The plan is in [PROPOSAL.md](PROPOSAL.md).
 - **Geist** (Google Fonts): all the interface text.
 - **Geist Mono** (Google Fonts): small labels such as the source type, the date and source titles.
 - **Newsreader**, italic (Google Fonts): quotes from your own call, so your words look different from the coach's.
+- **Supadata** (an outside service, called only from `api/_video.js`): gets the transcript and title of a YouTube video or an Instagram post. Its key lives in Vercel as `SUPADATA_API_KEY`.

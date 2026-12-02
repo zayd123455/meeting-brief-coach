@@ -1,16 +1,18 @@
 // Reads a link for the page. POST { url } -> { type, title, text }.
-// Only signed-in people may call it. v1 reads articles; YouTube and
-// Instagram answer 501 "not_ready" until they are built.
+// Only signed-in people may call it. Articles are read here; YouTube and
+// Instagram links are handed to _video.js.
 //
 // Error codes the page turns into its two different messages:
 //   invalid_link : not a link we read (bad URL, private address, a PDF...)
 //   read_failed  : a link we should be able to read, but the page failed
-//                  (404, timeout, paywall, almost no text)
+//                  (404, timeout, paywall, almost no text, a private post)
+//   not_set_up   : a video link, but the video key is missing in Vercel
 
 import dns from "node:dns";
 import http from "node:http";
 import https from "node:https";
 import { requireUser, unauthorized } from "./_auth.js";
+import { readVideo } from "./_video.js";
 
 const MAX_TEXT = 20000;    // longest text we keep from one page
 const MAX_BYTES = 3 * 1024 * 1024;   // most we will download from one page
@@ -222,8 +224,14 @@ export default {
 
     const checked = checkUrl(input);
     if (!checked.ok) return Response.json({ error: "invalid_link" }, { status: 400 });
+    // A YouTube video or an Instagram post: _video.js gets its words.
     if (checked.type !== "article") {
-      return Response.json({ error: "not_ready" }, { status: 501 });
+      try {
+        return Response.json(await readVideo(checked.url.href, checked.type));
+      } catch (err) {
+        if (err && err.code === "NO_KEY") return Response.json({ error: "not_set_up" }, { status: 503 });
+        return Response.json({ error: "read_failed" }, { status: 502 });
+      }
     }
 
     try {
