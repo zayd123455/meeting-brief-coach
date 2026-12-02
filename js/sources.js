@@ -115,10 +115,23 @@ async function readLink(url) {
   }
 }
 
+// Is this worth sending to /api/read at all? It must be a whole http or
+// https link with a dot in the host, so "hello" is refused here with our own
+// message (the box is type="text" so the browser does not show its own).
+// The server checks the link again properly.
+function looksLikeLink(text) {
+  try {
+    const link = new URL(text);
+    return (link.protocol === "https:" || link.protocol === "http:") && link.hostname.includes(".");
+  } catch (err) {
+    return false;
+  }
+}
+
 linkForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const url = linkInput.value.trim();
-  if (!url) {
+  if (!looksLikeLink(url)) {
     setMsg(linkMsg, MSG_INVALID_LINK, "error");
     return;
   }
