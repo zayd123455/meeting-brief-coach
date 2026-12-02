@@ -1,0 +1,198 @@
+// "New meeting" and "Briefs": take a transcript (a file or pasted text), ask
+// /api/brief for a brief, save it in Supabase, and show the saved briefs.
+// The transcript is kept in `kept` until a brief is saved, so Retry can send
+// the same transcript again without the person doing anything.
+
+const MAX_FILE = 1024 * 1024;   // 1 MB
+const meetingForm = document.getElementById("meeting-form");
+const fileInput = document.getElementById("meeting-file");
+const pasteBox = document.getElementById("meeting-text");
+const meetingButton = document.getElementById("meeting-button");
+const retryButton = document.getElementById("retry-button");
+const meetingMsg = document.getElementById("meeting-msg");
+const briefList = document.getElementById("brief-list");
+const briefMsg = document.getElementById("brief-msg");
+
+const MSG_BRIEF_ERROR = "Could not write the brief right now. Your transcript is kept, try again.";
+let kept = null;   // { transcript, origin, title } of the brief being written
+
+// ---- Reading the transcript the person gave us ----
+
+// Returns { transcript, origin, title }, or null after showing a message
+// under the box. Nothing is sent anywhere if this returns null.
+async function readTranscript() {
+  const file = fileInput.files[0];
+  if (file) {
+    const name = file.name.toLowerCase();
+    if (!/\.(txt|vtt|md)$/.test(name)) {
+      setMsg(meetingMsg, "That file is not a transcript. Use a .txt, .vtt or .md file.", "error");
+      return null;
+    }
+    if (file.size > MAX_FILE) {
+      setMsg(meetingMsg, "That file is over 1 MB. Use a smaller transcript.", "error");
+      return null;
+    }
+    let text = "";
+    try {
+      text = await file.text();
+    } catch (err) {
+      setMsg(meetingMsg, "Could not read that file. Try another one.", "error");
+      return null;
+    }
+    if (!text.trim()) {
+      setMsg(meetingMsg, "That file is empty.", "error");
+      return null;
+    }
+    return { transcript: text, origin: "upload", title: file.name.replace(/\.[^.]+$/, "") };
+  }
+
+  const pasted = pasteBox.value.trim();
+  if (!pasted) {
+    setMsg(meetingMsg, "Choose a transcript file or paste the text first.", "error");
+    return null;
+  }
+  if (pasted.length > MAX_FILE) {
+    setMsg(meetingMsg, "That text is over 1 MB. Use a smaller transcript.", "error");
+    return null;
+  }
+  return { transcript: pasted, origin: "paste", title: "Pasted transcript" };
+}
+
+// ---- Asking for the brief ----
+
+async function writeBrief() {
+  meetingButton.disabled = true;
+  retryButton.disabled = true;
+  retryButton.hidden = true;
+  meetingButton.textContent = "Writing your brief…";
+  setMsg(meetingMsg, "Writing your brief…", "status");
+
+  let ok = false;
+  try {
+    // The person's sources go along with the transcript.
+    const found = await db.from("sources").select("title, text");
+    if (found.error) throw found.error;
+
+    const token = await getToken();
+    const response = await fetch("/api/brief", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+      body: JSON.stringify({ transcript: kept.transcript, sources: found.data })
+    });
+    if (!response.ok) throw new Error("brief failed");
+    const result = await response.json();
+
+    // Keep the cut-off flags inside the saved brief, so a later load can show them.
+    const saved = await db.from("briefs").insert({
+      title: kept.title,
+      origin: kept.origin,
+      transcript: kept.transcript,
+      brief: { ...result.brief, cut_off: result.cut_off, transcript_cut: result.transcript_cut }
+    });
+    if (saved.error) throw saved.error;
+    ok = true;
+  } catch (err) {
+    ok = false;
+  }
+
+  meetingButton.disabled = false;
+  retryButton.disabled = false;
+  meetingButton.textContent = "Write my brief";
+  if (ok) {
+    kept = null;
+    meetingForm.reset();
+    setMsg(meetingMsg, "", "");
+    await loadBriefs();
+  } else {
+    setMsg(meetingMsg, MSG_BRIEF_ERROR, "error");
+    retryButton.hidden = false;
+  }
+}
+
+meetingForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  retryButton.hidden = true;
+  const got = await readTranscript();
+  if (!got) return;
+  kept = got;
+  await writeBrief();
+});
+
+retryButton.addEventListener("click", () => {
+  if (kept) writeBrief();
+});
+
+// ---- Showing briefs ----
+
+function add(parent, tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  el.textContent = text;
+  parent.append(el);
+  return el;
+}
+
+// One point: the quote on a highlighter mark, the note, the source in mono.
+function drawPoint(parent, point) {
+  const box = document.createElement("div");
+  box.className = "point";
+  const quote = add(box, "span", point.found ? "quote" : "quote missing", "“" + point.quote + "”");
+  if (!point.found) add(box, "span", "not-found", "not found in your transcript");
+  add(box, "p", "note", point.note);
+  add(box, "span", "source-name", "Source: " + point.source);
+  parent.append(box);
+}
+
+function drawBrief(row) {
+  const brief = row.brief;
+  const card = document.createElement("article");
+  card.className = "card brief";
+  add(card, "h3", "", brief.meeting_type);
+  const date = new Date(row.created_at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  add(card, "div", "when", date + " · " + (row.title || "Meeting"));
+
+  add(card, "h4", "good", "Went well");
+  if (brief.went_well.length === 0) add(card, "p", "hint", "Nothing to point out.");
+  brief.went_well.forEach((p) => drawPoint(card, p));
+
+  add(card, "h4", "fix", "To fix");
+  if (brief.to_fix.length === 0) add(card, "p", "hint", "Nothing to point out.");
+  brief.to_fix.forEach((p) => drawPoint(card, p));
+
+  add(card, "h4", "", "Next steps");
+  const steps = add(card, "ul", "", "");
+  brief.next_steps.forEach((s) => add(steps, "li", "", s));
+
+  if (brief.transcript_cut) {
+    add(card, "p", "cut", "Your transcript was very long, so only its first 60,000 characters were used.");
+  }
+  if (brief.cut_off) {
+    add(card, "p", "cut", "This brief was cut off because the reply reached its length limit, so the end may be missing.");
+  }
+  return card;
+}
+
+// Load the signed-in person's briefs, newest first.
+async function loadBriefs() {
+  try {
+    const { data, error } = await db.from("briefs")
+      .select("id, title, brief, created_at").order("created_at", { ascending: false });
+    if (error) throw error;
+    setMsg(briefMsg, "", "");
+    briefList.replaceChildren();
+    if (data.length === 0) {
+      add(briefList, "p", "empty", "No briefs yet. Upload or paste a transcript above.");
+    }
+    data.forEach((row) => briefList.append(drawBrief(row)));
+  } catch (err) {
+    setMsg(briefMsg, "Could not load your briefs. Reload the page to try again.", "error");
+  }
+}
+
+document.addEventListener("signedin", loadBriefs);
+document.addEventListener("signedout", () => {
+  briefList.replaceChildren();
+  kept = null;
+  retryButton.hidden = true;
+  setMsg(meetingMsg, "", "");
+});

@@ -67,6 +67,30 @@
       <div class="card" id="source-list"></div>
       <p class="msg" id="source-msg" role="status"></p>
     </section>
+
+    <!-- 2. NEW MEETING: a transcript goes in, a brief comes out. -->
+    <section id="meeting">
+      <h2>New meeting</h2>
+      <p class="hint">A brief works better with a few sources in your coach.</p>
+
+      <form class="card" id="meeting-form">
+        <label for="meeting-file">Upload a transcript (.txt, .vtt or .md, up to 1 MB)</label>
+        <input type="file" id="meeting-file" accept=".txt,.vtt,.md">
+        <label for="meeting-text">Or paste it here. A chosen file is used first.</label>
+        <textarea id="meeting-text"></textarea>
+        <button type="submit" id="meeting-button">Write my brief</button>
+        <p class="msg" id="meeting-msg" role="status"></p>
+        <button type="button" id="retry-button" hidden>Retry</button>
+      </form>
+    </section>
+
+    <!-- 3. BRIEFS: newest first. -->
+    <section id="briefs">
+      <h2>Briefs</h2>
+      <div id="brief-list"></div>
+      <p class="msg" id="brief-msg" role="status"></p>
+    </section>
+    <div class="footer-space"></div>
   </main>
 
   <!-- supabase-js, pinned to one exact version. -->
@@ -74,5 +98,6 @@
   <script src="js/config.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/sources.js"></script>
+  <script src="js/briefs.js"></script>
 </body>
 </html>

@@ -18,7 +18,7 @@ const MSG_INVALID_LINK = "That is not a link I can read. Try an article, a YouTu
 const MSG_LINK_ERROR = "Could not read that page.";
 const MSG_NOT_READY = "YouTube and Instagram links are not switched on yet. Paste the text instead.";
 
-// Draw the list. Everything goes in with textContent, never innerHTML.
+// Draw the list. Everything goes in with textContent, only text nodes, so page text cannot become markup.
 function drawSources(rows) {
   sourceList.replaceChildren();
   if (rows.length === 0) {
@@ -119,8 +119,10 @@ linkForm.addEventListener("submit", async (event) => {
     return;
   }
   const isVideo = /youtube\.com|youtu\.be/i.test(url);
+  const working = isVideo ? "Reading the video…" : "Reading the page…";
   linkButton.disabled = true;
-  setMsg(linkMsg, isVideo ? "Reading the video…" : "Reading the page…", "status");
+  linkButton.textContent = working;
+  setMsg(linkMsg, working, "status");
 
   const page = await readLink(url);
   if (page && await saveSource({ url, type: page.type, title: page.title, text: page.text }, linkMsg)) {
@@ -129,6 +131,7 @@ linkForm.addEventListener("submit", async (event) => {
     await loadSources();
   }
   linkButton.disabled = false;
+  linkButton.textContent = "Add";
 });
 
 textForm.addEventListener("submit", async (event) => {
