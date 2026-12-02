@@ -1,6 +1,7 @@
 {
   "functions": {
     "api/read.js": { "maxDuration": 60 },
-    "api/brief.js": { "maxDuration": 60 }
+    "api/brief.js": { "maxDuration": 60 },
+    "api/prep.js": { "maxDuration": 60 }
   }
 }

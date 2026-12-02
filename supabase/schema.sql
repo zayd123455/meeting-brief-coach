@@ -48,3 +48,27 @@ create policy "own briefs: delete" on briefs
 -- above still limit each person to their own rows.
 grant select, insert, delete on sources to authenticated;
 grant select, insert, delete on briefs to authenticated;
+
+-- Added 2 December: prep notes
+-- This block can be pasted into the Supabase SQL editor on its own. It adds
+-- one table, for the notes written on the Prep tab, with the same privacy
+-- rules as the two tables above.
+
+create table preps (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users,
+  about text not null,
+  notes jsonb not null,
+  created_at timestamptz default now()
+);
+
+alter table preps enable row level security;
+
+create policy "own preps: select" on preps
+  for select to authenticated using (user_id = auth.uid());
+create policy "own preps: insert" on preps
+  for insert to authenticated with check (user_id = auth.uid());
+create policy "own preps: delete" on preps
+  for delete to authenticated using (user_id = auth.uid());
+
+grant select, insert, delete on preps to authenticated;
