@@ -29,8 +29,11 @@ const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
 // The transcript as plain text, or "" when there is none (for example a photo
 // post, or a video with captions switched off).
-async function getTranscript(url, key) {
+// seen.transcript remembers the service's status code (200, 401, 429...), so
+// a failure can say why. A status code is not a secret.
+async function getTranscript(url, key, seen) {
   const first = await ask("/transcript?text=true&mode=auto&url=" + encodeURIComponent(url), key);
+  seen.transcript = first.status;
   if (first.status === 200 && first.data) return textOf(first.data.content);
 
   // A long video comes back as a job to check on.
@@ -98,10 +101,11 @@ export async function readVideo(url, type) {
 
   // Ask for both at once. The metadata is a nice-to-have: if it fails we
   // still save the transcript under a plain title.
+  const seen = { transcript: 0, metadata: 0 };
   const [transcript, meta] = await Promise.all([
-    getTranscript(url, key),
+    getTranscript(url, key, seen),
     ask("/metadata?url=" + encodeURIComponent(url), key)
-      .then((r) => (r.status === 200 ? r.data : null))
+      .then((r) => { seen.metadata = r.status; return r.status === 200 ? r.data : null; })
       .catch(() => null)
   ]);
 
@@ -114,6 +118,12 @@ export async function readVideo(url, type) {
   }
 
   const source = buildSource(type, info, transcript);
-  if (!source) throw Object.assign(new Error("nothing to read"), { code: "NOTHING" });
+  if (!source) {
+    // Say why, as far as the status code tells us.
+    let code = "NOTHING";                                     // no speech, or a private post
+    if (seen.transcript === 401 || seen.transcript === 403) code = "KEY_REFUSED";
+    if (seen.transcript === 402 || seen.transcript === 429) code = "LIMIT";
+    throw Object.assign(new Error("nothing to read"), { code, seen });
+  }
   return source;
 }

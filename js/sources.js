@@ -103,6 +103,8 @@ async function readLink(url) {
     try { code = (await response.json()).error; } catch (err) { /* no body */ }
     if (code === "invalid_link") setMsg(linkMsg, MSG_INVALID_LINK, "error");
     else if (code === "not_set_up") setMsg(linkMsg, MSG_NOT_SET_UP, "error");
+    else if (code === "key_refused") setMsg(linkMsg, "The video service refused this site's key. Video links will not work until it is fixed. Paste the text instead.", "error");
+    else if (code === "limit") setMsg(linkMsg, "The video service has reached its limit for now. Paste the text instead.", "error");
     else if (code === "no_words") setMsg(linkMsg, "Could not get any words from that video or post. It may be private or have no speech.", "error");
     else if (code === "unauthorized") setMsg(linkMsg, "Please sign in again.", "error");
     else setMsg(linkMsg, MSG_LINK_ERROR, "error");
