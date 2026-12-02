@@ -137,17 +137,27 @@ function add(parent, tag, className, text) {
   return el;
 }
 
-// One point: the quote on a highlighter mark, the note, the source in mono.
-function drawPoint(parent, point) {
+// "From: <title>" for one of my sources, or "General advice".
+// prep.js uses this too.
+function fromLine(source) {
+  return source === "general advice" ? "General advice" : "From: " + source;
+}
+
+// One point: the quote on a highlighter mark, the note, where it came from.
+// kind is "good" or "fix": it picks the colour of the pen in the margin.
+// n is the point's number in the brief: the CSS uses it (--i) to draw the
+// highlighter strokes one after another.
+function drawPoint(parent, point, kind, n) {
   const box = document.createElement("div");
-  box.className = "point";
+  box.className = "point " + kind;
+  box.style.setProperty("--i", n);
   // Left: my own words. Right: the coach's note, in the margin.
   const said = add(box, "div", "said", "");
   add(said, "span", point.found ? "quote" : "quote missing", "“" + point.quote + "”");
   if (!point.found) add(said, "span", "not-found", "not found in your transcript");
   const margin = add(box, "div", "margin", "");
   add(margin, "p", "note", point.note);
-  add(margin, "span", "source-name", "Source: " + point.source);
+  add(margin, "span", "source-name", fromLine(point.source));
   parent.append(box);
 }
 
@@ -199,11 +209,12 @@ function drawBrief(row) {
 
   add(card, "h4", "good", "Went well");
   if (brief.went_well.length === 0) add(card, "p", "hint", "Nothing to point out.");
-  brief.went_well.forEach((p) => drawPoint(card, p));
+  let n = 0;
+  brief.went_well.forEach((p) => drawPoint(card, p, "good", n++));
 
   add(card, "h4", "fix", "To fix");
   if (brief.to_fix.length === 0) add(card, "p", "hint", "Nothing to point out.");
-  brief.to_fix.forEach((p) => drawPoint(card, p));
+  brief.to_fix.forEach((p) => drawPoint(card, p, "fix", n++));
 
   add(card, "h4", "", "Next steps");
   const steps = add(card, "ul", "steps", "");

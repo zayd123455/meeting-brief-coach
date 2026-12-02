@@ -1,10 +1,11 @@
-/* Meeting Brief Coach: all styling. It follows DESIGN.md.
-   Colours live ONLY in the two token blocks below. Everything else uses
-   var(--name), so changing a colour means changing it in one place. */
+/* Meeting Brief Coach: all styling. It follows DESIGN.md (fifth pass: the
+   board everywhere, paper on it, a highlighter that draws).
+   Colours live ONLY in the token blocks (here, dark mode, and print).
+   Everything else uses var(--name), so a colour changes in one place. */
 
 :root {
   --bg: #FAFAF7;
-  --surface: #FFFFFF;
+  --surface: #FFFEFB;
   --ink: #16201B;
   --muted: #5C6660;
   --line: #E1E4DD;
@@ -13,22 +14,26 @@
   --mark: #FFE45C;
   --good: #1F7A4D;
   --fix: #C2372B;
-  --shadow: rgba(22, 32, 27, 0.12);
+  --rule: #D5E2EE;
+  --margin: #E8A39C;
+  --shadow: rgba(3, 22, 15, 0.42);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #121513;
-    --surface: #1B1F1C;
+    --surface: #1C221F;
     --ink: #ECEFEA;
     --muted: #A3ADA6;
-    --line: #2C332E;
+    --line: #2E3631;
     --board: #0F3D2E;
     --on-board: #F4F7F2;
     --mark: #6B5A00;
     --good: #63C08F;
     --fix: #F0857A;
-    --shadow: rgba(0, 0, 0, 0.45);
+    --rule: #2B3A47;
+    --margin: #7A3A34;
+    --shadow: rgba(0, 0, 0, 0.6);
   }
 }
 
@@ -37,13 +42,25 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
+/* The board is the whole page: green, faint vertical lines like a coach's
+   board, and (in body::before) a fine grain so it does not look flat. */
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--ink);
+  min-height: 100vh;
+  color: var(--on-board);
+  background-color: var(--board);
+  background-image: repeating-linear-gradient(90deg,
+    transparent 0 119px, color-mix(in srgb, var(--on-board) 6%, transparent) 119px 120px);
   font-family: "Geist", system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.55;
+}
+/* The grain: --on-board, shown only where a noise pattern lets it through. */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--on-board); opacity: 0.07;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 -0.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 -0.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* Headings are Newsreader, the serif. Everything you operate is Geist. */
@@ -56,89 +73,131 @@ h1, h2, h3 {
   text-wrap: balance;
 }
 h1 { font-size: 64px; }
-h2 { font-size: 40px; }
+h2 { font-size: 44px; }
 h3 { font-size: 28px; }
 h4 { font-size: 16px; font-weight: 600; margin: 0; }
 p { margin: 0; }
+a { color: inherit; text-underline-offset: 3px; }
 
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
 .hint { color: var(--muted); font-size: 16px; margin: 6px 0 16px; }
 
-/* ---------- The green band at the top ---------- */
+/* ---------- Paper: everything you read or type sits on a sheet ---------- */
 
-.band { background: var(--board); color: var(--on-board); }
+.paper, .card, .sheet, .demo-list {
+  position: relative;
+  color: var(--ink);
+  background: var(--surface);
+  border-radius: 3px;
+  box-shadow: 0 1px 1px var(--shadow), 0 24px 48px -26px var(--shadow);
+}
+.paper .hint, .card .hint, .sheet .hint { color: var(--muted); }
+.sheet { padding: 28px 32px; margin-top: 24px; }
+.card { padding: 24px; }
+.card h3 { font-size: 28px; margin-bottom: 4px; }
+
+/* A strip of tape across the top of the newest sheet. */
+#brief-list > .brief:first-child::before, #prep-list > .brief:first-child::before {
+  content: ""; position: absolute; top: -13px; left: 50%; z-index: 1;
+  width: 132px; height: 28px; transform: translateX(-50%) rotate(-2.5deg);
+  background: color-mix(in srgb, var(--mark) 38%, var(--surface));
+  opacity: 0.88; box-shadow: 0 1px 2px var(--shadow);
+  /* Torn ends: a zigzag on the left and right edges. */
+  clip-path: polygon(0 8%, 3% 0, 97% 4%, 100% 14%, 98% 30%, 100% 48%, 97% 66%, 100% 84%, 97% 100%,
+                     3% 96%, 0 86%, 2% 68%, 0 50%, 3% 32%);
+}
+
+/* ---------- The band at the top: on the board, a hairline under it ---------- */
+
+.band { color: var(--on-board); border-bottom: 1px solid color-mix(in srgb, var(--on-board) 14%, transparent); }
 .band .wrap {
   display: flex; align-items: center; justify-content: space-between;
-  gap: 12px; flex-wrap: wrap; padding-top: 14px; padding-bottom: 14px;
+  gap: 12px; flex-wrap: wrap; padding-top: 16px; padding-bottom: 16px;
 }
-.band .name { font-family: "Newsreader", Georgia, serif; font-style: italic; font-size: 20px; }
-.who { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; }
-.who #user-email { font-family: "Geist Mono", ui-monospace, monospace; overflow-wrap: anywhere; }
+.band .name { font-family: "Newsreader", Georgia, serif; font-style: italic; font-size: 22px; text-decoration: none; }
+.who { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 13px; }
+.who #user-email { opacity: 0.78; overflow-wrap: anywhere; }
 
-/* ---------- Signed out: the green board ---------- */
-
-.board {
-  background-color: var(--board); color: var(--on-board); min-height: calc(100vh - 56px);
-  /* Faint vertical lines, like a coach's board. Made from --on-board. */
-  background-image: repeating-linear-gradient(90deg,
-    transparent 0 119px, color-mix(in srgb, var(--on-board) 6%, transparent) 119px 120px);
+/* The tabs: plain words on the board. The current one is highlighted with the
+   same marker stroke as a quote, so it reads in --ink. */
+.band .tabs { display: flex; justify-content: flex-start; flex-wrap: nowrap; gap: 8px; padding-top: 0; padding-bottom: 10px; }
+.tabs a {
+  display: flex; align-items: center; min-height: 40px; padding: 0 12px;
+  color: var(--on-board); text-decoration: none; opacity: 0.78; font-weight: 500; border-radius: 3px;
 }
+.tabs a:hover { opacity: 1; }
+.tabs a[aria-current="page"] {
+  opacity: 1; font-weight: 600; color: var(--ink);
+  background: linear-gradient(100deg, transparent 0, var(--mark) 7px, var(--mark) calc(100% - 7px), transparent 100%);
+}
+.tabs a:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+
+/* ---------- Signed out ---------- */
+
 .board-grid {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
-  gap: 64px; align-items: center; padding-top: 56px; padding-bottom: 72px;
+  gap: 72px; align-items: center; padding-top: 64px; padding-bottom: 80px;
 }
-.pitch .lede { font-size: 20px; line-height: 1.5; margin: 20px 0 32px; max-width: 34em; opacity: 0.86; }
-.pitch .card { max-width: 440px; color: var(--ink); }
-.sample {
-  transform: rotate(1.5deg); color: var(--ink); position: relative;
-  /* The sheet itself is drawn by ::after below, so a second sheet can sit behind it. */
-  background: none; border: none; box-shadow: none;
-}
-.sample::before, .sample::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 4px; }
-/* The sheet behind: a little darker, turned the other way. */
-.sample::before {
-  background: color-mix(in srgb, var(--surface) 78%, var(--board));
-  transform: rotate(-4deg) translate(-10px, 8px);
-}
-/* The sheet in front. */
-.sample::after { background: var(--surface); box-shadow: 0 18px 40px -18px var(--shadow); }
+.pitch .lede { font-size: 20px; line-height: 1.5; margin: 22px 0 34px; max-width: 34em; opacity: 0.86; }
+.pitch .card { max-width: 440px; }
 
-/* The three steps under the sign-in box. */
-.how {
-  list-style: none; margin: 0 auto; padding-top: 32px; padding-bottom: 72px;
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px;
-  border-top: 1px solid color-mix(in srgb, var(--on-board) 22%, transparent);
+/* The example brief: a sheet with a second sheet behind it, turned a little.
+   The turn makes .sample its own layer, so both sheets are drawn by its
+   pseudo-elements (behind its text): ::before the sheet behind, ::after the
+   sheet in front. */
+.sample { transform: rotate(1.5deg); background: none; box-shadow: none; }
+.sample::before, .sample::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 3px; }
+.sample::before {
+  background: color-mix(in srgb, var(--surface) 80%, var(--board));
+  transform: rotate(-4deg) translate(-12px, 10px);
+  box-shadow: 0 24px 48px -26px var(--shadow);
 }
-.how .n { font-family: "Geist Mono", ui-monospace, monospace; font-size: 13px; color: var(--mark); }
-.how h3 { font-size: 28px; margin: 6px 0 8px; }
-.how p { opacity: 0.82; }
+.sample::after { background: var(--surface); box-shadow: 0 1px 1px var(--shadow), 0 24px 48px -26px var(--shadow); }
+/* On the example, the "Example" label is written on a strip of tape. */
+.sample .tag.label {
+  position: absolute; top: -14px; left: 50%; transform: translateX(-50%) rotate(-2.5deg);
+  width: 132px; height: 30px; display: flex; align-items: center; justify-content: center;
+  border: none; border-radius: 0; color: var(--ink);
+  font-family: "Newsreader", Georgia, serif; font-style: italic; font-weight: 500; font-size: 16px; letter-spacing: 0;
+  background: color-mix(in srgb, var(--mark) 38%, var(--surface)); opacity: 0.92;
+  clip-path: polygon(0 8%, 3% 0, 97% 4%, 100% 14%, 98% 30%, 100% 48%, 97% 66%, 100% 84%, 97% 100%,
+                     3% 96%, 0 86%, 2% 68%, 0 50%, 3% 32%);
+}
+
+/* The three steps under the sign-in box. Numbered because they happen in order. */
+.how {
+  list-style: none; margin: 0 auto; padding-top: 36px; padding-bottom: 80px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px;
+  border-top: 1px solid color-mix(in srgb, var(--on-board) 20%, transparent);
+}
+.how .n { font-family: "Newsreader", Georgia, serif; font-size: 44px; line-height: 1; color: var(--mark); }
+.how h3 { font-size: 26px; margin: 10px 0 8px; }
+.how p { opacity: 0.82; max-width: 26em; }
 
 /* ---------- Forms, inputs, buttons ---------- */
 
-.card {
-  background: var(--surface); border: 1px solid var(--line);
-  border-radius: 10px; padding: 20px;
-}
-.card h3 { font-size: 28px; margin-bottom: 4px; }
 label { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 6px; }
 input[type="text"], input[type="email"], input[type="password"], input[type="url"], textarea {
   width: 100%; font: inherit; color: var(--ink); background: var(--surface);
-  border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 44px;
+  border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; min-height: 44px;
 }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.75; }
 textarea { min-height: 150px; resize: vertical; display: block; }
-input:focus-visible, textarea:focus-visible, button:focus-visible, summary:focus-visible {
-  outline: 2px solid var(--board); outline-offset: 2px;
-}
-.band button:focus-visible { outline-color: var(--mark); }
+:focus-visible { outline: 2px solid var(--board); outline-offset: 2px; }
+.band :focus-visible { outline-color: var(--mark); }
 
 button {
   font: inherit; font-weight: 600; min-height: 44px; padding: 0 20px;
-  border-radius: 10px; border: 1px solid var(--board);
+  border-radius: 8px; border: 1px solid var(--board);
   background: var(--board); color: var(--on-board); cursor: pointer; white-space: nowrap;
+  transition: transform 0.08s ease-out;
 }
+button:active:not(:disabled) { transform: translateY(1px); }
 button.plain { background: transparent; color: var(--muted); border-color: var(--line); font-weight: 500; }
-.band button.plain { color: var(--on-board); border-color: var(--on-board); min-height: 36px; }
-button:disabled { opacity: 0.5; cursor: default; }
+button.plain:hover { color: var(--ink); border-color: var(--muted); }
+.band button.plain { color: var(--on-board); border-color: color-mix(in srgb, var(--on-board) 45%, transparent); min-height: 36px; }
+.band button.plain:hover { border-color: var(--on-board); }
+button:disabled { opacity: 0.55; cursor: default; }
 .link-button {
   background: none; border: none; color: var(--ink); text-decoration: underline;
   font-weight: 400; padding: 0 4px; white-space: normal; text-align: left;
@@ -154,16 +213,19 @@ button:disabled { opacity: 0.5; cursor: default; }
 input[type="file"] { font: inherit; font-size: 13px; color: var(--muted); max-width: 100%; }
 input[type="file"]::file-selector-button {
   font: inherit; font-weight: 500; min-height: 36px; padding: 0 14px; margin-right: 10px;
-  border-radius: 10px; border: 1px solid var(--line); background: var(--surface);
+  border-radius: 8px; border: 1px solid var(--line); background: var(--surface);
   color: var(--ink); cursor: pointer;
 }
 
 /* Messages sit under the thing that failed. */
-.msg { margin-top: 10px; font-size: 16px; }
+.msg { margin-top: 10px; font-size: 15px; }
 .msg:empty { margin: 0; }
 .msg.error { color: var(--fix); }
 .msg.status { color: var(--muted); }
-#retry-button { margin-top: 10px; }
+/* A message that sits straight on the board goes on a small slip of paper. */
+.tab > .msg:not(:empty), .tab > section > .msg:not(:empty) {
+  display: inline-block; background: var(--surface); padding: 8px 12px; border-radius: 3px;
+}
 
 /* While a form is working (its button is disabled), a thin bar moves along
    its bottom edge. */
@@ -177,55 +239,83 @@ form:has(button[type="submit"]:disabled)::after {
   @keyframes working { from { left: 0; } to { left: 70%; } }
 }
 
-/* ---------- Signed in: three tabs, one column ---------- */
+/* ---------- Signed in: three tabs, one column on the board ---------- */
 
-.app { max-width: 820px; padding-top: 40px; padding-bottom: 96px; }
-#meeting { margin-bottom: 56px; }
+.app { max-width: 860px; padding-top: 48px; padding-bottom: 120px; }
+.app h2 { color: var(--on-board); }
+/* Hints that sit on the board, not on paper. */
+.tab > .hint, .tab > section > .hint, .app > .hint { color: color-mix(in srgb, var(--on-board) 78%, transparent); max-width: 40em; }
+.tab > .hint a, .tab > section > .hint a { color: var(--on-board); }
+#meeting { margin-bottom: 64px; }
+#past-briefs > h2 { margin-bottom: 20px; }
+.app h2.list-head { font-size: 36px; margin: 64px 0 20px; }
 
-/* The tabs sit on the green band as plain words. The current one is
-   underlined in --mark. */
-.band .tabs { display: flex; justify-content: flex-start; flex-wrap: nowrap; gap: 28px; padding-top: 0; padding-bottom: 0; }
-.tabs a {
-  display: flex; align-items: center; min-height: 44px; padding: 0 2px;
-  color: var(--on-board); text-decoration: none; opacity: 0.8;
-  border-bottom: 3px solid transparent;
+/* ---------- The pad: New meeting and Prep ---------- */
+
+/* A ruled pad with a red margin line, like one you hand your coach. */
+.composer { padding: 0; overflow: hidden; margin-top: 20px; }
+.composer::before {             /* the red margin line, top to bottom */
+  content: ""; position: absolute; top: 0; bottom: 0; left: 56px; width: 2px;
+  background: var(--margin); opacity: 0.8; pointer-events: none;
 }
-.tabs a[aria-current="page"] { opacity: 1; font-weight: 600; border-bottom-color: var(--mark); }
-.tabs a:focus-visible { outline: 2px solid var(--mark); outline-offset: -2px; }
+.composer > label:first-child {
+  margin: 0; padding: 22px 24px 8px 76px;
+  font-family: "Newsreader", Georgia, serif; font-size: 22px; color: var(--ink);
+}
+.composer textarea {
+  border: none; border-radius: 0; background-color: transparent; min-height: 320px;
+  padding: 0 28px 0 76px; line-height: 32px;
+  /* Ruled lines, 32px apart, that scroll with the text. */
+  background-image: repeating-linear-gradient(to bottom, transparent 0 31px, var(--rule) 31px 32px);
+  background-attachment: local;
+}
+.composer textarea:focus-visible { outline: none; }
+.composer:focus-within { outline: 3px solid var(--mark); outline-offset: 3px; }
+.composer .row.spread {
+  margin: 0; padding: 14px 24px 18px 76px; gap: 16px;
+  border-top: 1px solid var(--line); background: var(--surface);
+}
+.composer .row label { margin: 0 0 8px; max-width: 30em; }
+.composer > .msg { margin: 0; padding: 0 24px 0 76px; }
+.composer > .msg:not(:empty) { padding-bottom: 14px; }
+.composer > #retry-button, .composer > #prep-retry { margin: 0 24px 18px 76px; }
+#prep-form textarea { min-height: 192px; }
 
-/* Your coach: the shelf of advice */
+/* ---------- Your coach ---------- */
+
 #link-form label { margin-top: 0; }
-.fold { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
-.fold summary { cursor: pointer; font-size: 13px; color: var(--muted); min-height: 28px; }
+.fold { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+.fold summary { cursor: pointer; font-size: 14px; color: var(--muted); min-height: 28px; }
 .fold[open] summary { color: var(--ink); }
 .fold button { margin-top: 12px; }
 
+.list-head { font-size: 28px; }
+.sheet > .list-head + .hint { margin-bottom: 8px; }
+#source-list { margin-top: 10px; }
+
 .empty { color: var(--muted); }
 .empty strong {
-  font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: 20px;
+  font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: 22px;
   color: var(--ink); display: block; margin-bottom: 4px;
 }
+
+/* One source: what kind it is, its title, and Remove (or a switch). */
 .source {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px;
-  align-items: center; padding: 12px 0; border-top: 1px solid var(--line);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px;
+  align-items: center; padding: 14px 0; border-top: 1px solid var(--line);
 }
-.source .kind {
-  grid-column: 1; font-family: "Geist Mono", ui-monospace, monospace; font-size: 13px;
-  color: var(--good); text-transform: uppercase; letter-spacing: 0.04em;
-}
+.source .kind { grid-column: 1; font-size: 13px; font-weight: 500; color: var(--good); }
 .source .title { grid-column: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 500; line-height: 1.35; }
 .source button { grid-column: 2; grid-row: 1 / span 2; min-height: 36px; padding: 0 12px; font-size: 13px; }
-
-.list-head { font-size: 28px; margin-top: 40px; }
-.list-head + .hint { margin-bottom: 8px; }
-#source-list { margin-top: 12px; }
-
-/* A starter row: type, linked title, who made it, and a switch on the right. */
-.source.starter { grid-template-columns: minmax(0, 1fr) auto; }
-.source.starter .title { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .source .by { grid-column: 1; color: var(--muted); font-size: 13px; }
+
+/* Starters: two groups, Sales calls and Interviews. */
+.starter-group { font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: 22px; margin: 26px 0 4px; }
+.starter-group .count { font-family: "Geist", system-ui, sans-serif; font-size: 13px; color: var(--muted); margin-left: 6px; }
+.source.starter .title { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); }
+.source.starter .title:hover { text-decoration-color: currentColor; }
 .source.starter .switch { grid-column: 2; grid-row: 1 / span 3; }
-.source.starter.off { opacity: 0.55; }
+.source.starter.off { opacity: 0.5; }
 
 /* The switch: a real checkbox, hidden but still clickable and focusable,
    with a 40 by 24 pill drawn after it. --line when off, --good when on. */
@@ -242,112 +332,138 @@ form:has(button[type="submit"]:disabled)::after {
 /* Words for screen readers only. */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* New meeting */
-.composer textarea { min-height: 190px; }
-.composer label[for="meeting-text"] { margin-top: 0; }
-.composer .row label { margin-top: 12px; max-width: 30em; }
-
 /* ---------- A brief: a sheet of paper a coach has marked up ---------- */
 
-.paper {
-  background: var(--surface); border: 1px solid var(--line); border-radius: 4px;
-  padding: 32px 36px; box-shadow: 0 1px 0 var(--line), 0 18px 40px -18px var(--shadow);
-}
-.brief { margin-bottom: 20px; }
+.paper { padding: 36px 44px; }
+.brief { margin-bottom: 24px; }
 
 /* Briefs fold. The summary line always shows. */
 .brief-top { cursor: pointer; list-style: none; position: relative; padding-right: 36px; }
 .brief-top::-webkit-details-marker { display: none; }
 .brief-top::after {            /* the small arrow on the right */
-  content: ""; position: absolute; right: 4px; top: 8px; width: 10px; height: 10px;
+  content: ""; position: absolute; right: 4px; top: 10px; width: 10px; height: 10px;
   border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg);
 }
-.brief[open] .brief-top::after { transform: rotate(-135deg); top: 14px; }
-.counts { font-family: "Geist Mono", ui-monospace, monospace; font-size: 13px; color: var(--muted); display: block; margin-top: 6px; }
-.brief:not([open]) { padding-top: 22px; padding-bottom: 22px; }
-.brief:not([open]) h3 { font-size: 20px; }
+.brief[open] .brief-top::after { transform: rotate(-135deg); top: 16px; }
+.counts { font-size: 13px; color: var(--muted); display: block; margin-top: 8px; }
+
+/* Folded briefs lie a little closer together and a little crooked, like a pile. */
+.brief:not([open]) { padding-top: 22px; padding-bottom: 22px; margin-bottom: 12px; }
+.brief:not([open]) h3 { font-size: 22px; }
+#brief-list > .brief:not([open]):nth-child(even), #prep-list > .brief:not([open]):nth-child(even) { transform: rotate(-0.35deg); }
+#brief-list > .brief:not([open]):nth-child(odd), #prep-list > .brief:not([open]):nth-child(odd) { transform: rotate(0.25deg); }
 
 /* The blank sheet that waits while a brief is written. */
 .waiting {
-  margin-bottom: 20px; min-height: 140px; display: flex; align-items: center; justify-content: center;
-  color: var(--muted); border-style: dashed;
+  margin-bottom: 24px; min-height: 160px; display: flex; align-items: center; justify-content: center;
+  font-family: "Newsreader", Georgia, serif; font-style: italic; font-size: 20px; color: var(--muted);
+  background-image: repeating-linear-gradient(to bottom, transparent 0 31px, var(--rule) 31px 32px);
 }
-/* "No briefs yet": the outline of a sheet. */
+/* "No briefs yet": the dashed outline of a sheet, drawn on the board. */
 #brief-list > .empty, #prep-list > .empty {
-  border: 1px dashed var(--line); border-radius: 4px; padding: 48px 24px; text-align: center;
+  border: 1.5px dashed color-mix(in srgb, var(--on-board) 38%, transparent); border-radius: 3px;
+  padding: 56px 24px; text-align: center; color: color-mix(in srgb, var(--on-board) 80%, transparent);
 }
+#brief-list > .empty strong, #prep-list > .empty strong { color: var(--on-board); }
 
-@media (prefers-reduced-motion: no-preference) {
-  #brief-list > .brief:first-child, #prep-list > .brief:first-child { animation: land 0.45s ease-out both; }
-  .waiting { animation: breathe 1.4s ease-in-out infinite alternate; }
-  @keyframes land { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-  @keyframes breathe { from { opacity: 0.55; } to { opacity: 1; } }
-}
-.brief-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.brief-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
+
+/* The meeting type, stamped on the sheet in ink. */
 .tag {
-  font-family: "Geist Mono", ui-monospace, monospace; font-size: 13px; text-transform: uppercase;
-  letter-spacing: 0.04em; background: var(--board); color: var(--on-board); padding: 2px 8px; border-radius: 4px;
+  display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: 0.01em;
+  color: var(--board); border: 1.5px solid currentColor; border-radius: 3px;
+  padding: 1px 9px; transform: rotate(-2deg);
 }
-.tag.quiet { background: transparent; color: var(--muted); border: 1px solid var(--line); }
-.print-button { margin-left: auto; min-height: 36px; padding: 0 14px; font-size: 13px; }
-.when { font-family: "Geist Mono", ui-monospace, monospace; font-size: 13px; color: var(--muted); }
-.paper h3 { overflow-wrap: anywhere; }
+@media (prefers-color-scheme: dark) { .tag { color: var(--on-board); } }
+.tag.quiet { color: var(--muted); }
+.print-button { margin-left: auto; min-height: 34px; padding: 0 14px; font-size: 13px; }
+.when { font-size: 13px; color: var(--muted); }
+.paper h3 { overflow-wrap: anywhere; font-size: 32px; }
 
-/* Section headings inside a brief. Told apart by the word and the mark in
-   front, not by colour alone. */
+/* Section names inside a sheet: sentence case in the serif. Went well and
+   To fix each have a drawn mark in front (an SVG used as a mask, so it takes
+   the text colour), so they are never told apart by colour alone. */
 .paper h4 {
-  margin: 28px 0 4px; padding-bottom: 8px; border-bottom: 1px solid var(--line);
-  font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em;
+  margin: 34px 0 6px; display: flex; align-items: center; gap: 10px;
+  font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: 24px; letter-spacing: -0.01em;
 }
 .paper h4.good { color: var(--good); }
-.paper h4.good::before { content: "\2713\00a0\00a0"; }
 .paper h4.fix { color: var(--fix); }
-.paper h4.fix::before { content: "\2192\00a0\00a0"; }
+.paper h4.good::before, .paper h4.fix::before {
+  content: ""; width: 26px; height: 22px; flex: none; background: currentColor;
+  -webkit-mask: var(--glyph) center / contain no-repeat; mask: var(--glyph) center / contain no-repeat;
+}
+.paper h4.good { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 22'%3E%3Cpath d='M2.5 12.5c2.2 1.6 4.1 3.6 5.6 6.2 3.4-6.9 8.4-12.4 15.4-16.4' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.paper h4.fix { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 22'%3E%3Cpath d='M2 12.2c6.4-.9 13-1.3 20.6-.6M16 5.2c2.6 2.2 4.6 4.2 6.8 6.5-2.4 1.9-4.7 3.9-7 6.4' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 
-/* One point: my words on the left, the coach's note in the margin. */
+/* One point: my words on the left, the coach's note in the margin, written
+   with the pen of its section (--good or --fix). */
 .point {
   display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: 28px; padding: 18px 0; border-bottom: 1px solid var(--line);
+  gap: 32px; padding: 20px 0; border-bottom: 1px solid var(--line);
 }
+.margin { border-left: 2px solid var(--good); padding-left: 16px; }
+.point.fix .margin { border-left-color: var(--fix); }
+
+/* The highlighter: soft ends like a real marker stroke. */
 .quote {
-  font-family: "Newsreader", Georgia, serif; font-style: italic; font-size: 20px; line-height: 1.6;
-  /* Soft ends, like a real marker stroke. */
-  background: linear-gradient(100deg, transparent 0, var(--mark) 6px, var(--mark) calc(100% - 6px), transparent 100%);
+  font-family: "Newsreader", Georgia, serif; font-style: italic; font-size: 21px; line-height: 1.6;
+  background-image: linear-gradient(100deg, transparent 0, var(--mark) 6px, var(--mark) calc(100% - 6px), transparent 100%);
+  background-repeat: no-repeat; background-size: 100% 100%;
   padding: 2px 8px; margin-left: -4px;
   box-decoration-break: clone; -webkit-box-decoration-break: clone; overflow-wrap: anywhere;
 }
-.quote.missing { background: none; padding-left: 0; margin-left: 0; }
-.not-found { font-family: "Geist Mono", ui-monospace, monospace; font-size: 13px; color: var(--fix); display: block; margin-top: 6px; }
-.note { font-size: 16px; line-height: 1.5; }
+.quote.missing { background: none; padding-left: 0; margin-left: 0; text-decoration: underline dashed var(--fix); text-underline-offset: 5px; }
+.not-found { font-size: 13px; color: var(--fix); display: block; margin-top: 8px; }
+.note { font-size: 16px; line-height: 1.55; }
 .source-name {
-  font-family: "Geist Mono", ui-monospace, monospace; font-size: 13px; color: var(--muted);
-  display: block; margin-top: 8px; overflow-wrap: anywhere;
+  font-family: "Newsreader", Georgia, serif; font-style: italic; font-size: 15px; color: var(--muted);
+  display: block; margin-top: 10px; overflow-wrap: anywhere;
+}
+
+/* THE moment (DESIGN.md, fifth pass): when a sheet appears or is opened, each
+   highlighter stroke draws across its quote from left to right, one after
+   another. --i is the point's number, set in briefs.js. */
+@media (prefers-reduced-motion: no-preference) {
+  .brief[open] .quote:not(.missing), .sample .quote {
+    animation: highlight 0.65s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+    animation-delay: calc(0.25s + var(--i, 0) * 0.22s);
+  }
+  @keyframes highlight { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+
+  #brief-list > .brief:first-child, #prep-list > .brief:first-child { animation: land 0.5s ease-out both; }
+  .waiting { animation: breathe 1.4s ease-in-out infinite alternate; }
+  @keyframes land { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  @keyframes breathe { from { opacity: 0.6; } to { opacity: 1; } }
 }
 
 /* Prep sheets: a to-do point with its source, and plain lists. */
-.prep-item { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.prep-item { padding: 4px 0 4px 16px; border-left: 2px solid var(--good); margin: 16px 0; }
 .questions { margin: 12px 0 0; padding-left: 22px; }
-.questions li { padding: 4px 0; }
-.hint.small { font-size: 13px; margin: 6px 0 0; }
-#prep-retry { margin-top: 10px; }
+.questions li { padding: 5px 0; }
+.questions li::marker { color: var(--muted); }
+.hint.small { font-size: 13px; margin: 4px 0 0; }
 
 /* Next steps: a checklist. */
-.steps { list-style: none; margin: 12px 0 0; padding: 0; }
-.steps li { position: relative; padding: 6px 0 6px 30px; }
+.steps { list-style: none; margin: 14px 0 0; padding: 0; }
+.steps li { position: relative; padding: 7px 0 7px 32px; }
 .steps li::before {
-  content: ""; position: absolute; left: 0; top: 10px; width: 16px; height: 16px;
+  content: ""; position: absolute; left: 0; top: 11px; width: 17px; height: 17px;
   border: 1.5px solid var(--muted); border-radius: 3px;
 }
-.cut { margin-top: 18px; color: var(--fix); font-size: 13px; }
+.cut { margin-top: 20px; color: var(--fix); font-size: 13px; }
 
 /* The example on the signed-out page is smaller than a real brief. */
-.sample { padding: 28px; }
-.sample h4 { margin-top: 20px; }
+.sample { padding: 34px 30px 28px; }
+.sample h3 { font-size: 28px; }
+.sample h4 { margin-top: 22px; font-size: 21px; }
 .sample .point { grid-template-columns: 1fr; gap: 10px; padding: 14px 0; }
 .sample .point:last-child { border-bottom: none; padding-bottom: 0; }
+.sample .quote { font-size: 19px; }
 
-/* The sample transcripts page (demo/index.html). */
-.demo-list { list-style: none; margin: 0; padding: 0; }
+/* The sample transcripts page (demo/index.html): its list is one sheet. */
+.demo-list { list-style: none; margin: 24px 0 0; padding: 8px 32px; }
+.demo-list .source:first-child { border-top: none; }
 .demo-list .by { grid-column: 1; color: var(--muted); font-size: 13px; }
 .demo-list .use { grid-column: 2; grid-row: 1 / span 3; font-weight: 600; color: var(--ink); white-space: nowrap; }
 a.name { color: inherit; text-decoration: none; }
@@ -355,20 +471,27 @@ a.name { color: inherit; text-decoration: none; }
 /* ---------- Narrow screens ---------- */
 
 @media (max-width: 900px) {
-  h1 { font-size: 40px; }
-  h2 { font-size: 28px; }
-  .board-grid { grid-template-columns: 1fr; gap: 40px; padding-top: 32px; padding-bottom: 48px; }
-  .how { grid-template-columns: 1fr; gap: 24px; padding-bottom: 48px; }
-  .how h3 { font-size: 20px; }
+  h1 { font-size: 44px; }
+  h2 { font-size: 34px; }
+  .board-grid { grid-template-columns: 1fr; gap: 48px; padding-top: 36px; padding-bottom: 56px; }
+  .how { grid-template-columns: 1fr; gap: 28px; padding-bottom: 56px; }
+  .how h3 { font-size: 22px; }
   .sample { transform: none; }
   .sample::before { display: none; }
-  .app { padding-top: 24px; }
+  .app { padding-top: 28px; }
 }
 @media (max-width: 560px) {
-  .paper { padding: 22px 18px; }
-  .point { grid-template-columns: 1fr; gap: 10px; }
+  .paper { padding: 28px 20px; }
+  .sheet { padding: 22px 18px; }
+  .paper h3 { font-size: 26px; }
+  .point { grid-template-columns: 1fr; gap: 12px; }
+  .composer::before { left: 30px; }
+  .composer > label:first-child, .composer textarea, .composer .row.spread, .composer > .msg { padding-left: 44px; padding-right: 16px; }
+  .composer > #retry-button, .composer > #prep-retry { margin-left: 44px; }
   .row.spread { align-items: stretch; }
   .row.spread button { width: 100%; }
+  .demo-list { padding: 4px 18px; }
+  .band .tabs { gap: 4px; }
 }
 
 
@@ -389,8 +512,13 @@ a.name { color: inherit; text-decoration: none; }
     --mark: #FFE45C;
     --good: #1F7A4D;
     --fix: #C2372B;
+    --rule: #FFFFFF;
+    --margin: #FFFFFF;
     --shadow: transparent;
   }
+  body { background: var(--surface); }
+  body::before { display: none; }
+  .tag { color: var(--ink); }
 
   /* Hide everything except the sheet that was marked. */
   body.printing .band,
@@ -400,16 +528,16 @@ a.name { color: inherit; text-decoration: none; }
   body.printing #prep-list > :not(.printing),
   body.printing button { display: none !important; }
 
-  /* The sheet fills the page: no frame, no shadow, no side padding. */
+  /* The sheet fills the page: no frame, no shadow, no tape, no tilt. */
   body.printing .app { max-width: none; padding: 0; }
   body.printing .paper.printing {
-    border: none; box-shadow: none; border-radius: 0; padding: 0; margin: 0; animation: none;
+    border: none; box-shadow: none; border-radius: 0; padding: 0; margin: 0; animation: none; transform: none;
   }
+  body.printing .paper.printing::before { display: none; }
   body.printing .brief-top::after { display: none; }
-  /* The tag is dark-on-white here, so it prints even without background colours. */
-  body.printing .tag { background: none; color: var(--ink); border: 1px solid var(--ink); }
+  body.printing .tag { transform: none; }
   body.printing .point, body.printing .steps li { break-inside: avoid; }
 
-  /* Keep the highlighter behind the quotes. */
-  .quote { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* Keep the highlighter behind the quotes, fully drawn. */
+  .quote { -webkit-print-color-adjust: exact; print-color-adjust: exact; animation: none !important; background-size: 100% 100% !important; }
 }

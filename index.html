@@ -6,7 +6,7 @@
   <title>Meeting Brief Coach</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
@@ -53,24 +53,24 @@
       <!-- A made-up example, labelled as one. Not anyone's real call. -->
       <article class="paper sample" aria-label="An example brief">
         <div class="brief-head">
-          <span class="tag">Example</span>
+          <span class="tag label">Example</span>
           <span class="tag quiet">Sales call</span>
         </div>
         <h3>Intro call with a gym owner</h3>
         <h4 class="fix">To fix</h4>
-        <div class="point">
+        <div class="point fix">
           <div class="said"><span class="quote">“Yeah, we can definitely do all of that for you.”</span></div>
           <div class="margin">
             <p class="note">You agreed to everything before asking what they have set aside. Ask about budget first, then say what fits.</p>
-            <span class="source-name">Source: your saved article on qualifying</span>
+            <span class="source-name">From: your saved article on qualifying</span>
           </div>
         </div>
         <h4 class="good">Went well</h4>
-        <div class="point">
+        <div class="point good">
           <div class="said"><span class="quote">“What made you look for help now, and not six months ago?”</span></div>
           <div class="margin">
             <p class="note">A good question about timing. It got them to say what changed.</p>
-            <span class="source-name">Source: general advice</span>
+            <span class="source-name">General advice</span>
           </div>
         </div>
       </article>
@@ -95,10 +95,10 @@
 
         <form class="card composer" id="meeting-form">
           <label for="meeting-text">Paste your transcript</label>
-          <textarea id="meeting-text"></textarea>
+          <textarea id="meeting-text" placeholder="Paste the transcript of a sales call or an interview here."></textarea>
           <div class="row spread">
             <div>
-              <label for="meeting-file">Or upload a file (.txt, .vtt or .md, up to 1 MB). A chosen file is used first.</label>
+              <label for="meeting-file">Or upload a .txt, .vtt or .md file, up to 1 MB. A file is used before pasted text.</label>
               <input type="file" id="meeting-file" accept=".txt,.vtt,.md">
             </div>
             <button type="submit" id="meeting-button">Write my brief</button>
@@ -131,7 +131,7 @@
         <button type="button" id="prep-retry" hidden>Retry</button>
       </form>
 
-      <h3 class="list-head">Saved prep notes</h3>
+      <h2 class="list-head on-board">Saved prep notes</h2>
       <div id="prep-list"></div>
       <p class="msg" id="prep-list-msg" role="status"></p>
     </section>
@@ -141,6 +141,7 @@
       <h2>Your coach</h2>
       <p class="hint">Add advice you trust. Paste a link, or paste the text itself.</p>
 
+      <div class="sheet">
       <form id="link-form">
         <label for="link-url">Link to an article, a YouTube video or an Instagram post</label>
         <div class="row">
@@ -161,16 +162,21 @@
           <p class="msg" id="text-msg" role="status"></p>
         </form>
       </details>
+      </div>
 
       <!-- The person's own sources, newest first. -->
-      <h3 class="list-head">Your sources</h3>
-      <div id="source-list"></div>
-      <p class="msg" id="source-msg" role="status"></p>
+      <div class="sheet">
+        <h3 class="list-head">Your sources</h3>
+        <div id="source-list"></div>
+        <p class="msg" id="source-msg" role="status"></p>
+      </div>
 
       <!-- The starters that come with the app, each with a switch. -->
-      <h3 class="list-head">Starter sources</h3>
-      <p class="hint">These come with the app. Switch off any advice you do not want your briefs to use.</p>
-      <div id="starter-list"></div>
+      <div class="sheet">
+        <h3 class="list-head">Starter sources</h3>
+        <p class="hint">These come with the app. Switch off any advice you do not want your briefs to use.</p>
+        <div id="starter-list"></div>
+      </div>
     </section>
   </main>
 

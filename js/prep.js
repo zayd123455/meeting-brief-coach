@@ -120,7 +120,7 @@ function drawPrep(row) {
   notes.to_do.forEach((item) => {
     const box = add(card, "div", "prep-item", "");
     add(box, "p", "note", item.point);
-    add(box, "span", "source-name", "Source: " + item.source);
+    add(box, "span", "source-name", fromLine(item.source));
   });
 
   add(card, "h4", "", "Questions to ask");

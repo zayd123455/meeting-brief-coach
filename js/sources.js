@@ -19,6 +19,12 @@ const MSG_INVALID_LINK = "That is not a link I can read. Try an article, a YouTu
 const MSG_LINK_ERROR = "Could not read that page.";
 const MSG_NOT_SET_UP = "Video links are not set up on this site yet. Paste the text instead.";
 
+// What each type is called on the page.
+const KIND_NAMES = { article: "Article", youtube: "YouTube video", instagram: "Instagram post", text: "Your notes" };
+function kindName(type) {
+  return KIND_NAMES[type] || type;
+}
+
 // Draw the list. Everything goes in with textContent, only text nodes, so page text cannot become markup.
 function drawSources(rows) {
   sourceList.replaceChildren();
@@ -36,7 +42,7 @@ function drawSources(rows) {
     line.className = "source";
     const kind = document.createElement("span");
     kind.className = "kind";
-    kind.textContent = row.type;
+    kind.textContent = kindName(row.type);
     const title = document.createElement("span");
     title.className = "title";
     title.textContent = row.title;
@@ -218,47 +224,64 @@ function drawStarters() {
     starterList.append(none);
     return;
   }
-  for (const s of STARTERS) {
-    const line = document.createElement("div");
-    line.className = "source starter";
-    if (offIds.includes(s.id)) line.classList.add("off");
-
-    const kind = document.createElement("span");
-    kind.className = "kind";
-    kind.textContent = s.type;
-    const title = document.createElement("a");
-    title.className = "title";
-    title.href = s.url;
-    title.target = "_blank";
-    title.rel = "noopener";
-    title.textContent = s.title;
-    const by = document.createElement("span");
-    by.className = "by";
-    by.textContent = s.by;
-
-    // The switch: a real checkbox, with a label for screen readers.
-    const label = document.createElement("label");
-    label.className = "switch";
-    const box = document.createElement("input");
-    box.type = "checkbox";
-    box.setAttribute("role", "switch");
-    box.checked = !offIds.includes(s.id);
-    const track = document.createElement("span");
-    track.className = "track";
-    const words = document.createElement("span");
-    words.className = "sr";
-    words.textContent = "Use " + s.title + " in my briefs";
-    label.append(box, track, words);
-    box.addEventListener("change", () => {
-      offIds = offIds.filter((id) => id !== s.id);
-      if (!box.checked) offIds.push(s.id);
-      line.classList.toggle("off", !box.checked);
-      saveOff();
-    });
-
-    line.append(kind, title, by, label);
-    starterList.append(line);
+  // Two groups, each under its own heading: sales calls first, then interviews.
+  const groups = [["sales", "Sales calls"], ["interview", "Interviews"]];
+  for (const [topic, name] of groups) {
+    const inGroup = STARTERS.filter((s) => s.topic === topic);
+    if (inGroup.length === 0) continue;
+    const head = document.createElement("h4");
+    head.className = "starter-group";
+    head.textContent = name;
+    const count = document.createElement("span");
+    count.className = "count";
+    count.textContent = inGroup.length;
+    head.append(count);
+    starterList.append(head);
+    inGroup.forEach(drawStarter);
   }
+}
+
+// One starter row: its type, its linked title, who made it, and a switch.
+function drawStarter(s) {
+  const line = document.createElement("div");
+  line.className = "source starter";
+  if (offIds.includes(s.id)) line.classList.add("off");
+
+  const kind = document.createElement("span");
+  kind.className = "kind";
+  kind.textContent = kindName(s.type);
+  const title = document.createElement("a");
+  title.className = "title";
+  title.href = s.url;
+  title.target = "_blank";
+  title.rel = "noopener";
+  title.textContent = s.title;
+  const by = document.createElement("span");
+  by.className = "by";
+  by.textContent = s.by;
+
+  // The switch: a real checkbox, with a label for screen readers.
+  const label = document.createElement("label");
+  label.className = "switch";
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  box.setAttribute("role", "switch");
+  box.checked = !offIds.includes(s.id);
+  const track = document.createElement("span");
+  track.className = "track";
+  const words = document.createElement("span");
+  words.className = "sr";
+  words.textContent = "Use " + s.title + " in my briefs";
+  label.append(box, track, words);
+  box.addEventListener("change", () => {
+    offIds = offIds.filter((id) => id !== s.id);
+    if (!box.checked) offIds.push(s.id);
+    line.classList.toggle("off", !box.checked);
+    saveOff();
+  });
+
+  line.append(kind, title, by, label);
+  starterList.append(line);
 }
 
 document.addEventListener("signedin", () => { loadOff(); drawStarters(); });
