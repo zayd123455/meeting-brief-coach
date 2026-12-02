@@ -26,42 +26,59 @@ anywhere else.
 | `--mark` | `#FFE45C` | `#6B5A00` | highlighter behind a quote from my call |
 | `--good` | `#1F7A4D` | `#63C08F` | "went well" pen |
 | `--fix` | `#C2372B` | `#F0857A` | "to fix" pen, and errors |
+| `--shadow` | `rgba(22, 32, 27, 0.12)` | `rgba(0, 0, 0, 0.45)` | the shadow under a sheet of paper |
 
 Good and fix are never told apart by colour alone: each has its own heading and
 a mark in front (a tick or an arrow drawn in CSS).
 
 ## Type
 
-- **Geist** (Google Fonts) for everything in the interface: 16px body, 1.55
-  line height. Headings 600 weight.
-- **Newsreader** italic for quotes from the call, so my own words always look
-  different from the coach's.
-- **Geist Mono** for small labels like the source type and the date.
-- Scale: 13, 16, 20, 28, 40. Nothing else.
+- **Newsreader** (Google Fonts), a serif. Upright for the big headline, the
+  section headings and brief titles. Italic for quotes from the call, so my own
+  words always look different from the coach's.
+- **Geist** for everything you operate: labels, buttons, inputs, notes.
+  16px body, 1.55 line height.
+- **Geist Mono** for small labels: the source type, the meeting type, dates.
+- Scale: 13, 16, 20, 28, 40, and 64 for the signed-out headline only.
 
 ## Layout
 
-- One column, 720px wide at most, 16px side padding on a phone.
-- Signed out: a short headline, one sentence, the sign-in box. Nothing else.
-- Signed in: three sections stacked in the order I use them: **Your coach**
-  (sources), **New meeting** (upload or paste), **Briefs** (newest first).
-- A brief is a card: meeting type and date at the top, then **Went well**,
-  **To fix**, **Next steps**. Each point is two parts: the quote on a
-  highlighter mark, and the note under it with the source title in mono.
+Changed on 1 December after I saw the first live page: one narrow column of
+identical boxes looked like a form, not like the idea above.
+
+- **Signed out:** a full-width `--board` green block, like a coach's board.
+  Left: the headline in Newsreader, one sentence, and the sign-in box. Right:
+  one example brief on a sheet of paper, tilted a little, labelled "Example",
+  so a visitor sees what they will get before signing in. On a phone the paper
+  goes under the sign-in box.
+- **Signed in, wide screens:** two columns, 1120px at most. A 340px left
+  column, **Your coach**, stays in view while the page scrolls: it is the
+  shelf of advice. The main column is **New meeting** and then **Briefs**.
+- **Signed in, phone:** one column in the order I use them: coach, new
+  meeting, briefs. 16px side padding.
+- **A brief is a sheet of paper:** meeting type as a small mono tag, the title
+  in Newsreader, the date. Each point is a row: my quote on the left on a
+  highlighter mark, and on the right, in the margin, the coach's note with the
+  source it came from. On a phone the note goes under the quote. Next steps
+  are a checklist.
 - A quote my code could not find in the transcript is shown without the
   highlighter and labelled "not found in your transcript".
 
 ## Components
 
-- **Buttons:** primary is `--board` with `--on-board` text, 10px radius. A
-  disabled button is 50% opacity and says what it is doing ("Reading the
-  video…", "Writing your brief…").
+- **Buttons:** primary is `--board` with `--on-board` text, 10px radius, 44px
+  tall. A disabled button is 50% opacity and says what it is doing ("Reading
+  the page…", "Writing your brief…"). While a form is working, a thin bar
+  moves along its bottom edge.
 - **Inputs:** `--surface`, 1px `--line`, 10px radius, a visible focus ring in
-  `--board`.
+  `--board`. The link box and its Add button sit on one row.
+- **Paste text** is folded away under "Paste text instead" until I open it.
 - **Messages:** errors sit directly under the thing that failed, in `--fix`,
   and say what to do next. No pop-ups and no `alert()`.
 - **Source row:** type label in mono (ARTICLE, YOUTUBE, INSTAGRAM, TEXT),
-  title, a Remove button.
+  title, a quiet Remove button.
+- **Shadows** use the `--shadow` token only, and only on paper (the example
+  brief and brief cards).
 
 ## States
 
