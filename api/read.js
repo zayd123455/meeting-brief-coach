@@ -7,9 +7,12 @@
 //   read_failed  : a link we should be able to read, but the page failed
 //                  (404, timeout, paywall, almost no text)
 
+import { lookup } from "node:dns/promises";
 import { requireUser, unauthorized } from "./_auth.js";
 
 const MAX_TEXT = 20000;    // longest text we keep from one page
+const MAX_BYTES = 3 * 1024 * 1024;   // most we will download from one page
+const MAX_HOPS = 3;                  // most redirects we will follow
 const MIN_TEXT = 200;      // shorter than this means we did not really read it
 const BROWSER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
 
@@ -93,6 +96,80 @@ export function extractText(html) {
   return tagsToText(body ? body[1] : page).slice(0, MAX_TEXT);
 }
 
+// Is this IP address one we must never fetch? (private, loopback, link-local,
+// carrier-grade NAT, multicast, unspecified; IPv4 and IPv6.) Anything we
+// cannot understand counts as private, to be safe.
+export function isPrivateAddress(ip) {
+  const text = String(ip).toLowerCase().split("%")[0];
+
+  if (text.includes(":")) {
+    // IPv6. An IPv4 address wrapped inside ::ffff: is judged as that IPv4.
+    const dotted = text.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
+    if (dotted) return isPrivateAddress(dotted[1]);
+    const hex = text.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+    if (hex) {
+      const high = parseInt(hex[1], 16), low = parseInt(hex[2], 16);
+      return isPrivateAddress([high >> 8, high & 255, low >> 8, low & 255].join("."));
+    }
+    if (text.startsWith("::")) return true;            // :: and ::1 and the like
+    const first = parseInt(text.split(":")[0], 16);
+    if (Number.isNaN(first)) return true;
+    if ((first & 0xfe00) === 0xfc00) return true;      // fc00::/7  private
+    if ((first & 0xffc0) === 0xfe80) return true;      // fe80::/10 link-local
+    if ((first & 0xff00) === 0xff00) return true;      // ff00::/8  multicast
+    return false;
+  }
+
+  const parts = text.split(".").map(Number);
+  if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return true;
+  const [a, b] = parts;
+  return a === 0 || a === 10 || a === 127                    // unspecified, private, loopback
+    || (a === 169 && b === 254)                              // link-local
+    || (a === 172 && b >= 16 && b <= 31)                     // private
+    || (a === 192 && b === 168)                              // private
+    || (a === 100 && b >= 64 && b <= 127)                    // carrier-grade NAT
+    || a >= 224;                                             // multicast and reserved
+}
+
+// Full check before we fetch a URL: the link itself, then every address its
+// host name points to. Returns "ok", "invalid" (not a link we read) or
+// "failed" (the host name did not resolve).
+// Still NOT covered: the DNS answer could change between this check and the
+// request (DNS rebinding); fixing that would need pinning the checked address.
+async function checkTarget(url) {
+  if (!checkUrl(url.href).ok) return "invalid";
+  try {
+    const addresses = await lookup(url.hostname, { all: true });
+    if (addresses.length === 0) return "failed";
+    if (addresses.some((a) => isPrivateAddress(a.address))) return "invalid";
+    return "ok";
+  } catch (err) {
+    return "failed";
+  }
+}
+
+// Read a response body, but stop at MAX_BYTES so a huge page cannot use up
+// the function's memory. Returns the text, or null if the body is too big.
+async function readLimited(response) {
+  const declared = Number(response.headers.get("content-length"));
+  if (declared > MAX_BYTES) return null;
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let text = "";
+  let bytes = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    bytes += value.length;
+    text += decoder.decode(value, { stream: true });
+    if (bytes >= MAX_BYTES) {
+      await reader.cancel();     // enough: stop downloading
+      break;
+    }
+  }
+  return text;
+}
+
 export default {
   async fetch(request) {
     if (request.method !== "POST") {
@@ -115,13 +192,28 @@ export default {
     }
 
     try {
-      const response = await fetch(checked.url, {
-        headers: { "User-Agent": BROWSER_AGENT, "Accept": "text/html,application/xhtml+xml" },
-        signal: AbortSignal.timeout(10000)
-      });
-      // After redirects, make sure we did not land somewhere private.
-      if (!checkUrl(response.url).ok) {
-        return Response.json({ error: "invalid_link" }, { status: 400 });
+      // Follow redirects ourselves, so every hop gets the full check.
+      let current = checked.url;
+      let response;
+      for (let hop = 0; ; hop++) {
+        const verdict = await checkTarget(current);
+        if (verdict === "invalid") return Response.json({ error: "invalid_link" }, { status: 400 });
+        if (verdict === "failed") return Response.json({ error: "read_failed" }, { status: 502 });
+
+        response = await fetch(current, {
+          redirect: "manual",
+          headers: { "User-Agent": BROWSER_AGENT, "Accept": "text/html,application/xhtml+xml" },
+          signal: AbortSignal.timeout(10000)
+        });
+        if (response.status < 300 || response.status > 399) break;   // not a redirect
+
+        const where = response.headers.get("location");
+        if (!where || hop >= MAX_HOPS) return Response.json({ error: "read_failed" }, { status: 502 });
+        try {
+          current = new URL(where, current);       // Location may be a relative path
+        } catch (err) {
+          return Response.json({ error: "read_failed" }, { status: 502 });
+        }
       }
       if (!response.ok) return Response.json({ error: "read_failed" }, { status: 502 });
 
@@ -130,12 +222,13 @@ export default {
         return Response.json({ error: "invalid_link" }, { status: 400 });   // a PDF, an image...
       }
 
-      const html = (await response.text()).slice(0, 3000000);
+      const html = await readLimited(response);
+      if (html === null) return Response.json({ error: "read_failed" }, { status: 502 });
       const text = extractText(html);
       if (text.length < MIN_TEXT) {
         return Response.json({ error: "read_failed" }, { status: 502 });
       }
-      const title = extractTitle(html) || checked.url.hostname;
+      const title = extractTitle(html) || current.hostname;
       return Response.json({ type: "article", title, text });
     } catch (err) {
       return Response.json({ error: "read_failed" }, { status: 502 });
