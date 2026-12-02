@@ -26,6 +26,49 @@ Each one says what the agent recommended and what I decided.
 | 6 | If YouTube or Instagram is not working by Wednesday night | Hide it and record the cut | **Changed.** Submit the link anyway and keep fixing until class on Thursday. The link does not change | The URL is what is due on Wednesday. The demo is Thursday |
 | 7 | Built with | Plain HTML, CSS and JavaScript | Accepted, with one condition from me: it has to look great. Vercel and Supabase stay | I have to open my own code on Thursday and explain it. No build step means every file is one I can read |
 
+## Second interview, 2 December
+
+After my first test run on the live link I asked for more, and the agent
+interviewed me again.
+
+| # | Question | Agent recommended | My decision | Why |
+|---|---|---|---|---|
+| 8 | Where do the 20 starter sources come from? | Twenty short notes written by the agent | **Changed.** Real articles and YouTube videos found on the web | A coach built on real, named advice is the product. Each starter keeps its real title and link, with a short summary note in our own words as the text the model reads. We do not copy the article into the repo |
+| 9 | How do starters behave? | Built in, each with an on/off switch | Accepted | A new person gets a first brief without hunting for links, and can switch off advice they do not trust. My own sources are listed above them |
+| 10 | The scrolling | Three tabs: Briefs, Prep, Coach | Accepted. This replaces the two columns | One thing on screen at a time. The coach column could not hold 20 sources |
+| 11 | Downloading a brief | A text file and Print | **Changed.** Print to PDF only | One button. A PDF is what I would send or keep |
+| 12 | What Prep asks for | Four small fields | **Changed.** One free-text box: "Tell us about your next meeting" | Faster before a call. I will not fill in a form |
+| 13 | What Prep is built from | My switched-on sources and the "to fix" points of my recent briefs | Accepted | Reminding me of my own past mistakes is what makes it a coach |
+| 14 | Are prep notes kept? | Saved in a list, printable | Accepted | I want them on my phone right before the call |
+| 15 | What must work by tonight? | Tabs, starters and print tonight; Prep by the demo | **Changed.** Build all of it today and see how far we get | It was just past midnight. There is a whole day |
+
+### What this adds to version 1
+
+6. Twenty starter sources, built in, each with a switch. Switches are
+   remembered on this device.
+7. Three tabs: Briefs, Prep, Coach.
+8. A source shows what it is (ARTICLE, YOUTUBE, INSTAGRAM, TEXT, STARTER) and
+   its real title: a YouTube source is named after the video.
+9. Print a brief or prep notes, laid out as one clean page to save as a PDF.
+10. Prep: I describe my next meeting in one box and get notes built from my
+    sources and from what my past briefs told me to fix. Saved, newest first.
+
+### New states and their tests
+
+These add to the table in PROPOSAL.md.
+
+| State | Test: what I do | What I should see |
+|---|---|---|
+| Starters | Sign in with a new account, open Coach | "Starter sources", 20 rows, all switched on, each with a type, a title and a link |
+| Starter off | Switch one starter off, reload | It is still off. A brief written now never names it as a source |
+| Tabs | Click Prep, then reload the page | The Prep tab is still the one showing |
+| Print | Open a brief, press Print | The print preview shows only that brief on a clean page, with no buttons |
+| Prep, empty | Open Prep for the first time | The box, and "No prep notes yet" |
+| Prep, invalid | Press Write my prep notes with an empty box, or fewer than 20 characters | "Tell us a bit more about the meeting first." Nothing is sent |
+| Prep, loading | Describe an interview and press the button | "Writing your prep notes…" with the button disabled |
+| Prep, in use | The same, with two past briefs saved | Notes with what to do, questions to ask, and "watch for" points that come from my past briefs. Each "to do" names a source or says general advice |
+| Prep, error | The same with DevTools set to Offline | "Could not write your prep notes right now. What you typed is kept, try again." with Retry |
+
 ## What version 1 does
 
 1. Sign up and sign in with email and password. Signed out, a visitor sees
@@ -72,16 +115,17 @@ Ideas that came up and are not in version 1:
 - A way to correct the meeting type and write the brief again
 - A browser extension that adds the page I am on as a source
 - A domain of my own
-- A starter pack: one button on the empty coach that adds a few short advice
-  notes (the STAR method, questions to qualify a prospect), clearly labelled as
-  starter notes, so a new person can get a first brief without hunting for
-  links. My idea on 1 Dec, to build after my first test run
+- Remembering starter switches in my account, not only on this device
+- Renaming a source
 
 ## Scope changes
 
 Recorded here with the date when something moves between version 1 and the
 Later list.
 
+- 2 Dec: the starter pack moved from the Later list into version 1, as 20 real
+  sources (decision 8). The Prep tab is new scope (decisions 12 to 14). The
+  two-column layout became three tabs (decision 10).
 - 1 Dec: YouTube and Instagram both go through one transcript service
   (Supadata) with one key, not Supadata plus an Apify scraper as my proposal
   guessed. Its transcript endpoint reads Instagram reels too, and its metadata
