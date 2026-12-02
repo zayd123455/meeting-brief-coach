@@ -41,3 +41,10 @@ create policy "own briefs: insert" on briefs
   for insert to authenticated with check (user_id = auth.uid());
 create policy "own briefs: delete" on briefs
   for delete to authenticated using (user_id = auth.uid());
+
+-- Permission to use the tables at all. New Supabase projects do not give this
+-- automatically to tables made with SQL. Only signed-in people ("authenticated")
+-- get it; a visitor who is not signed in ("anon") gets nothing. The policies
+-- above still limit each person to their own rows.
+grant select, insert, delete on sources to authenticated;
+grant select, insert, delete on briefs to authenticated;
