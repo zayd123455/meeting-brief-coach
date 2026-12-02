@@ -1,19 +1,28 @@
-// The three tabs: Briefs, Prep, Coach. The address decides which one shows
-// (#briefs, #prep or #coach), so a reload keeps the tab and the back button
-// works. No hash, or a hash we do not know, means Briefs.
+// The tabs: Briefs, Prep, Coach, plus one brief on its own page. The address
+// decides what shows (#briefs, #prep, #coach, or #brief/<id>), so a reload
+// keeps the place and the back button works. No hash, or a hash we do not
+// know, means Briefs.
 
 const TAB_NAMES = ["briefs", "prep", "coach"];
 
+// Which section the address asks for: a tab name, or "brief" for #brief/<id>.
+function currentSection() {
+  const hash = location.hash.slice(1);
+  if (hash.startsWith("brief/")) return "brief";
+  return TAB_NAMES.includes(hash) ? hash : "briefs";
+}
+
 function showTab() {
-  let name = location.hash.slice(1);
-  if (!TAB_NAMES.includes(name)) name = "briefs";
-  for (const tab of TAB_NAMES) {
+  const name = currentSection();
+  for (const section of TAB_NAMES.concat("brief")) {
     // Show one section and hide the others.
-    document.getElementById("tab-" + tab).hidden = tab !== name;
+    document.getElementById("tab-" + section).hidden = section !== name;
   }
-  // Mark the current link, so screen readers and the underline know.
+  // Mark the current link, so screen readers and the highlight know.
+  // A brief's own page belongs to the Briefs tab.
+  const tab = name === "brief" ? "briefs" : name;
   document.querySelectorAll("#tabs a").forEach((link) => {
-    if (link.dataset.tab === name) link.setAttribute("aria-current", "page");
+    if (link.dataset.tab === tab) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   });
 }

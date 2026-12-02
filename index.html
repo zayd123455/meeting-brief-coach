@@ -90,7 +90,7 @@
     <!-- TAB 1, BRIEFS: a meeting goes in, a brief comes out. -->
     <section class="tab" id="tab-briefs">
       <section id="meeting">
-        <h2>New meeting</h2>
+        <h2>New brief</h2>
         <p class="hint">A brief works better with a few sources in your coach. No transcript handy? <a href="demo/">Try a sample transcript</a>.</p>
 
         <form class="card composer" id="meeting-form">
@@ -109,10 +109,20 @@
       </section>
 
       <section id="past-briefs">
-        <h2>Briefs</h2>
-        <div id="brief-list"></div>
+        <h2>Your briefs</h2>
+        <div id="brief-list" class="brief-grid"></div>
         <p class="msg" id="brief-msg" role="status"></p>
       </section>
+    </section>
+
+    <!-- ONE BRIEF on its own page (#brief/<id>), laid out to fit one screen.
+         js/briefs.js fills #brief-page. It counts as part of the Briefs tab. -->
+    <section class="tab" id="tab-brief" hidden>
+      <div class="brief-bar">
+        <a href="#briefs" class="back">← All briefs</a>
+        <button type="button" class="plain" id="brief-print">Print</button>
+      </div>
+      <article id="brief-page" aria-live="polite"></article>
     </section>
 
     <!-- TAB 2, PREP: describe the next meeting, get prep notes. js/prep.js. -->
