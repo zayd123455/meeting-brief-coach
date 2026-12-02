@@ -93,6 +93,7 @@ function showSession(session) {
   signedOutView.hidden = !!user;
   signedInView.hidden = !user;
   whoBox.hidden = !user;
+  document.getElementById("tabs").hidden = !user;   // the tabs show only when signed in
   document.getElementById("user-email").textContent = user ? user.email : "";
   const newId = user ? user.id : null;
   if (newId === currentUserId) return;      // same person: nothing to reload

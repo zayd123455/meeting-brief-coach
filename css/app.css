@@ -177,14 +177,21 @@ form:has(button[type="submit"]:disabled)::after {
   @keyframes working { from { left: 0; } to { left: 70%; } }
 }
 
-/* ---------- Signed in: two columns ---------- */
+/* ---------- Signed in: three tabs, one column ---------- */
 
-.app {
-  display: grid; grid-template-columns: 340px minmax(0, 1fr);
-  gap: 56px; align-items: start; padding-top: 40px; padding-bottom: 96px;
+.app { max-width: 820px; padding-top: 40px; padding-bottom: 96px; }
+#meeting { margin-bottom: 56px; }
+
+/* The tabs sit on the green band as plain words. The current one is
+   underlined in --mark. */
+.band .tabs { display: flex; justify-content: flex-start; flex-wrap: nowrap; gap: 28px; padding-top: 0; padding-bottom: 0; }
+.tabs a {
+  display: flex; align-items: center; min-height: 44px; padding: 0 2px;
+  color: var(--on-board); text-decoration: none; opacity: 0.8;
+  border-bottom: 3px solid transparent;
 }
-#coach { position: sticky; top: 24px; }
-.main-col { display: flex; flex-direction: column; gap: 56px; min-width: 0; }
+.tabs a[aria-current="page"] { opacity: 1; font-weight: 600; border-bottom-color: var(--mark); }
+.tabs a:focus-visible { outline: 2px solid var(--mark); outline-offset: -2px; }
 
 /* Your coach: the shelf of advice */
 #link-form label { margin-top: 0; }
@@ -316,9 +323,7 @@ form:has(button[type="submit"]:disabled)::after {
   .how h3 { font-size: 20px; }
   .sample { transform: none; }
   .sample::before { display: none; }
-  .app { grid-template-columns: 1fr; gap: 40px; padding-top: 24px; }
-  #coach { position: static; }
-  .main-col { gap: 40px; }
+  .app { padding-top: 24px; }
 }
 @media (max-width: 560px) {
   .paper { padding: 22px 18px; }

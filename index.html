@@ -20,6 +20,13 @@
         <button type="button" class="plain" id="sign-out">Sign out</button>
       </div>
     </div>
+    <!-- The three tabs. Real links: each one changes the address (#briefs,
+         #prep, #coach), and js/tabs.js shows the matching section. -->
+    <nav class="tabs wrap" id="tabs" aria-label="Sections" hidden>
+      <a href="#briefs" data-tab="briefs">Briefs</a>
+      <a href="#prep" data-tab="prep">Prep</a>
+      <a href="#coach" data-tab="coach">Coach</a>
+    </nav>
   </header>
 
   <!-- SIGNED OUT: the green board. What it does, the sign-in box, and one
@@ -77,11 +84,45 @@
     </ol>
   </main>
 
-  <!-- SIGNED IN: the coach on the left, the meeting and the briefs on the right. -->
+  <!-- SIGNED IN: three tabs, one column. tabs.js shows one section at a time. -->
   <main class="wrap app" id="signed-in" hidden>
 
-    <!-- 1. YOUR COACH: the advice the briefs are built from. -->
-    <section id="coach">
+    <!-- TAB 1, BRIEFS: a meeting goes in, a brief comes out. -->
+    <section class="tab" id="tab-briefs">
+      <section id="meeting">
+        <h2>New meeting</h2>
+        <p class="hint">A brief works better with a few sources in your coach.</p>
+
+        <form class="card composer" id="meeting-form">
+          <label for="meeting-text">Paste your transcript</label>
+          <textarea id="meeting-text"></textarea>
+          <div class="row spread">
+            <div>
+              <label for="meeting-file">Or upload a file (.txt, .vtt or .md, up to 1 MB). A chosen file is used first.</label>
+              <input type="file" id="meeting-file" accept=".txt,.vtt,.md">
+            </div>
+            <button type="submit" id="meeting-button">Write my brief</button>
+          </div>
+          <p class="msg" id="meeting-msg" role="status"></p>
+          <button type="button" id="retry-button" hidden>Retry</button>
+        </form>
+      </section>
+
+      <section id="briefs">
+        <h2>Briefs</h2>
+        <div id="brief-list"></div>
+        <p class="msg" id="brief-msg" role="status"></p>
+      </section>
+    </section>
+
+    <!-- TAB 2, PREP: filled in by js/prep.js. -->
+    <section class="tab" id="tab-prep" hidden>
+      <h2>Prep</h2>
+      <p class="hint">PREP_PLACEHOLDER</p>
+    </section>
+
+    <!-- TAB 3, COACH: the advice the briefs are built from. -->
+    <section class="tab" id="tab-coach" hidden>
       <h2>Your coach</h2>
       <p class="hint">Add advice you trust. Paste a link, or paste the text itself.</p>
 
@@ -109,42 +150,15 @@
       <div id="source-list"></div>
       <p class="msg" id="source-msg" role="status"></p>
     </section>
-
-    <div class="main-col">
-      <!-- 2. NEW MEETING: a transcript goes in, a brief comes out. -->
-      <section id="meeting">
-        <h2>New meeting</h2>
-        <p class="hint">A brief works better with a few sources in your coach.</p>
-
-        <form class="card composer" id="meeting-form">
-          <label for="meeting-text">Paste your transcript</label>
-          <textarea id="meeting-text"></textarea>
-          <div class="row spread">
-            <div>
-              <label for="meeting-file">Or upload a file (.txt, .vtt or .md, up to 1 MB). A chosen file is used first.</label>
-              <input type="file" id="meeting-file" accept=".txt,.vtt,.md">
-            </div>
-            <button type="submit" id="meeting-button">Write my brief</button>
-          </div>
-          <p class="msg" id="meeting-msg" role="status"></p>
-          <button type="button" id="retry-button" hidden>Retry</button>
-        </form>
-      </section>
-
-      <!-- 3. BRIEFS: newest first. -->
-      <section id="briefs">
-        <h2>Briefs</h2>
-        <div id="brief-list"></div>
-        <p class="msg" id="brief-msg" role="status"></p>
-      </section>
-    </div>
   </main>
 
   <!-- supabase-js, pinned to one exact version. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="js/config.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/starters.js"></script>
   <script src="js/sources.js"></script>
   <script src="js/briefs.js"></script>
+  <script src="js/tabs.js"></script>
 </body>
 </html>
