@@ -123,6 +123,10 @@ Ideas that came up and are not in version 1:
 Recorded here with the date when something moves between version 1 and the
 Later list.
 
+- 2 Dec: added a Sample transcripts page (demo/): ten made-up meetings a
+  student might have, each loaded into New meeting with one click, so the
+  brief can be shown in class without a real recording. Every name and
+  company in them is invented and each file says so on its first line.
 - 2 Dec: the starter pack moved from the Later list into version 1, as 20 real
   sources (decision 8). The Prep tab is new scope (decisions 12 to 14). The
   two-column layout became three tabs (decision 10).
