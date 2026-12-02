@@ -109,4 +109,10 @@ function showSession(session) {
 
 // Fires once on page load (this restores a saved session) and on every
 // sign-in, sign-out and token refresh.
-db.auth.onAuthStateChange((event, session) => showSession(session));
+// We wait for DOMContentLoaded so that sources.js and briefs.js, which load
+// after this file, are already listening for "signedin" when it fires.
+// Without the wait, a saved session could be restored before they were ready
+// and the lists would stay empty.
+document.addEventListener("DOMContentLoaded", () => {
+  db.auth.onAuthStateChange((event, session) => showSession(session));
+});
