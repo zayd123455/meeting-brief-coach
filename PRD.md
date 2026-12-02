@@ -72,11 +72,20 @@ Ideas that came up and are not in version 1:
 - A way to correct the meeting type and write the brief again
 - A browser extension that adds the page I am on as a source
 - A domain of my own
+- A starter pack: one button on the empty coach that adds a few short advice
+  notes (the STAR method, questions to qualify a prospect), clearly labelled as
+  starter notes, so a new person can get a first brief without hunting for
+  links. My idea on 1 Dec, to build after my first test run
 
 ## Scope changes
 
 Recorded here with the date when something moves between version 1 and the
 Later list.
 
+- 1 Dec: YouTube and Instagram both go through one transcript service
+  (Supadata) with one key, not Supadata plus an Apify scraper as my proposal
+  guessed. Its transcript endpoint reads Instagram reels too, and its metadata
+  endpoint gives the title and the caption. One key to set and one bill to
+  watch. A post with no speech is saved from its caption alone.
 - 1 Dec: full-text search and the emailed brief moved from the proposal's
   features to the Later list (decision 4, and email needs a domain).
