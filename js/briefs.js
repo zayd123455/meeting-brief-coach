@@ -246,3 +246,22 @@ document.addEventListener("signedout", () => {
   retryButton.hidden = true;
   setMsg(meetingMsg, "", "");
 });
+
+// ---- Sample transcripts (the demo/ folder) ----
+// The page demo/index.html links here with ?demo=<file name>. We fetch that
+// file from our own demo/ folder and put it in the box, ready to send.
+// Only plain file names ending in .txt are accepted, so the link can never
+// make the page fetch anything else.
+async function loadDemo() {
+  const name = new URLSearchParams(location.search).get("demo");
+  if (!name || !/^[a-z0-9-]+\.txt$/.test(name)) return;
+  try {
+    const response = await fetch("demo/" + name);
+    if (!response.ok) throw new Error("no such sample");
+    document.getElementById("meeting-text").value = await response.text();
+    setMsg(meetingMsg, "Sample transcript loaded. Press Write my brief.", "status");
+  } catch (err) {
+    setMsg(meetingMsg, "Could not load that sample transcript.", "error");
+  }
+}
+document.addEventListener("signedin", loadDemo);

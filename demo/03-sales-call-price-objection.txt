@@ -1,0 +1,38 @@
+[Fictional sample transcript for demo purposes. Names and companies are invented.]
+Sales call: Mei-Lin Zhao (founder of TidyTrack) with Robert Alvarez, owner at Alvarez Family Dental
+
+Mei-Lin Zhao: Hi Dr. Alvarez, or is it Robert? I never know with dentists.
+Robert Alvarez: Robert is fine. I get Dr. Alvarez from patients and my mother.
+Mei-Lin Zhao: Ha, got it. Robert it is. Thanks for taking the time. So I started TidyTrack, which is an appointment reminder and rebooking tool, and when we emailed last week you mentioned no-shows are a headache. Tell me more about that.
+Robert Alvarez: Yeah, it's probably the biggest leak in the practice. We have maybe twelve, fifteen no-shows a week. Each empty chair is, what, a couple hundred dollars gone.
+Mei-Lin Zhao: Wow, twelve to fifteen. How are you handling reminders at the moment?
+Robert Alvarez: My front desk person, Tamika, calls everybody the day before. It takes her about two hours a day, which is crazy.
+Mei-Lin Zhao: That sounds exhausting. And when someone cancels, what happens to that slot?
+Robert Alvarez: Mostly nothing. We try to call the waitlist but it's hit or miss.
+Mei-Lin Zhao: Okay. So just so I've got it right, you lose about fifteen appointments a week, Tamika spends two hours a day on calls, and the empty slots rarely get refilled. Did I get that right?
+Robert Alvarez: Yeah, that's it exactly.
+Mei-Lin Zhao: Perfect. So here's what TidyTrack does. We text patients automatically, three days out and then the morning before. They tap to confirm or reschedule, and if they cancel, we text the waitlist to fill the slot. Most practices cut no-shows by about a third.
+Robert Alvarez: That sounds good. I like the waitlist part. How much is it?
+Mei-Lin Zhao: It's four hundred dollars a month for a practice your size.
+Robert Alvarez: Four hundred a month? Hmm. That's a lot. That's almost five thousand a year. I was thinking maybe half of that.
+Mei-Lin Zhao: Oh, okay. Yeah, no, I totally understand. I could do two hundred and fifty a month.
+Robert Alvarez: Two fifty. Well, that's better. Could you do two hundred?
+Mei-Lin Zhao: Um, I mean, I could probably do two hundred if you sign up for a year.
+Robert Alvarez: Okay. That's more reasonable. Let me think about it.
+Mei-Lin Zhao: Sure, of course. I just want to make sure it works for you. And honestly, the price is flexible.
+Robert Alvarez: Good to know. What about my other location? I've got a second office across town, smaller.
+Mei-Lin Zhao: Oh, nice. Tell me about that one. How many chairs?
+Robert Alvarez: Three. The no-shows there are lower, maybe five a week.
+Mei-Lin Zhao: Got it. That's useful. Who makes the final call on software at the practice, is it just you, or does your office manager weigh in?
+Robert Alvarez: Mostly me, but Tamika has to use it, so I'd want her on board. She's the one who'd live in it.
+Mei-Lin Zhao: That makes total sense. Would it help if I did a quick demo with both of you? Maybe fifteen minutes, and Tamika can tell me what she'd want from it.
+Robert Alvarez: I'd like that. She's good at spotting problems.
+Mei-Lin Zhao: Love that. Honestly, I appreciate how open you've been. Most owners I talk to don't even know how many no-shows they have, so you're way ahead.
+Robert Alvarez: Well, I count the empty chairs every Friday. It hurts.
+Mei-Lin Zhao: I believe it. So what does your week look like for a demo? I have Tuesday at noon or Thursday morning.
+Robert Alvarez: Thursday at nine works. The first patient is at ten.
+Mei-Lin Zhao: Thursday at nine, perfect. I'll send a calendar invite right after this and a short sheet showing how the texts look. Should I include the two hundred dollar yearly plan in it?
+Robert Alvarez: Sure, include it. If Tamika likes it, I'm probably in.
+Mei-Lin Zhao: Great. And thanks for being so straightforward with me, Robert. I think this will be a good fit.
+Robert Alvarez: Me too. See you Thursday.
+Mei-Lin Zhao: See you then. Have a great rest of your day!

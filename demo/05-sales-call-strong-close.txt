@@ -1,0 +1,33 @@
+[Fictional sample transcript for demo purposes. Names and companies are invented.]
+Sales call: Amara Osei (founder of PlateWise) with Craig Dellinger, general manager at Harbor & Pine Kitchen
+
+Amara Osei: Craig, hi, thanks for making the time. Last time we talked for about ten minutes at the trade show, so I'd love to use today to understand how your kitchen runs, and then, if it makes sense, show you what PlateWise does. Does forty-five minutes still work?
+Craig Dellinger: Forty-five works. I've got a prep meeting at three.
+Amara Osei: Perfect, I'll watch the clock. To start, what's the biggest headache in the kitchen at the moment?
+Craig Dellinger: Food waste, no question. We throw out something like eleven percent of what we buy. Produce and fish mostly.
+Amara Osei: Eleven percent is big. How are you tracking it today? Is it a spreadsheet, or more of a gut feeling?
+Craig Dellinger: Spreadsheet, and my sous chef updates it when he remembers. So, gut feeling.
+Amara Osei: Ha, got it. And what does that cost you in a month, roughly?
+Craig Dellinger: Maybe six or seven thousand dollars. That's on a food budget of about sixty.
+Amara Osei: So the target would be getting that six or seven thousand down. What would a win look like for you in the next two quarters?
+Craig Dellinger: Cutting it to seven percent. If I got there, the owners would be thrilled.
+Amara Osei: Great, seven percent is a clear goal. Can I ask about budget? Have you set aside money for a tool like this, or would it be coming out of a general operating line?
+Craig Dellinger: We have some room. I could probably do up to three hundred a month without going to the owners. Above that, it needs their sign off.
+Amara Osei: That's really helpful, thank you. PlateWise is two hundred and forty dollars a month for one location, so it would sit under that threshold. And who else would be involved in the decision besides you?
+Craig Dellinger: My chef, Isabel, would need to like it. Her opinion matters a lot. And the owners, Denise and Paul, if it ever passes three hundred.
+Amara Osei: Okay. So you, Chef Isabel, and only if needed, Denise and Paul. Is there anything that would make you say no?
+Craig Dellinger: Honestly, if it takes the kitchen staff more than a few minutes a day. They hate data entry.
+Amara Osei: That's fair. The way PlateWise works, staff snap a photo of the waste bin at close, and the app does the logging. It's about ninety seconds. Um, would you want to see how that looks?
+Craig Dellinger: Yeah, show me.
+Amara Osei: Okay, sharing my screen now. So this is a sample dashboard from a restaurant about your size. See this line? That's the fish waste, and this is where it dropped after three weeks.
+Craig Dellinger: Huh. That's actually clear. Better than my spreadsheet.
+Amara Osei: Right? And, I should be upfront, we've only been running for about eight months, so I only have a handful of customers, five restaurants. I don't want to overpromise.
+Craig Dellinger: I appreciate that. Can I talk to one of them?
+Amara Osei: Absolutely. I'll connect you with the owner of a bistro in Salem. Okay, let me make sure I've got this right. You throw out eleven percent, you want seven. Budget is up to three hundred a month, and the main concern is staff time. Chef Isabel has to be on board. Did I miss anything?
+Craig Dellinger: No, that's it. Oh, we also do a lot of catering on weekends. Would that be a separate setup?
+Amara Osei: Good question. I'm not totally sure yet, I'll need to check with our product lead and get back to you on that, probably by Friday.
+Craig Dellinger: Fair enough.
+Amara Osei: So for next steps, how about a two-week pilot at your location, and I come by Tuesday with a tablet to show Chef Isabel the photo logging? Does Tuesday at two work, before the dinner prep?
+Craig Dellinger: Tuesday at two. Let me check with Isabel, but I think that's fine.
+Amara Osei: Great. I'll send a calendar hold right now and a one-page summary of what we discussed, plus the Salem bistro contact. If Tuesday falls through, I'll follow up Monday morning. Thanks, Craig.
+Craig Dellinger: Thanks, Amara. Talk Monday if we need to.

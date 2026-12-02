@@ -1,0 +1,30 @@
+[Fictional sample transcript for demo purposes. Names and companies are invented.]
+Group meeting: Four Babson students (Ananya, Brendan, Sofia, Jamal) planning their class project for Operations Management
+
+Ananya Rao: Okay, everyone here? Great. So the final project is due on December ninth, and the presentation is the week before, so we really need to lock in a plan today.
+Brendan Walsh: Yeah. What's the actual assignment again? I only skimmed the syllabus.
+Ananya Rao: We pick a local business and analyze one process, find the bottleneck, and propose a fix. Fifteen minute presentation plus a ten page report.
+Sofia Marchetti: I was thinking the campus coffee cart. The line is insane around ten.
+Jamal Carter: That's actually a good one. It's easy to observe, we don't need anyone's permission, and we can time the line ourselves.
+Brendan Walsh: Yeah, I'm fine with the coffee cart. Do we need to interview anyone?
+Ananya Rao: The rubric says we need at least one interview or direct observation. So we could do both. Sofia, you know the barista, right?
+Sofia Marchetti: Yeah, Mateo. He's in my econ class. I can ask if he'll talk to us for fifteen minutes.
+Ananya Rao: Perfect. So here's how I'd split it. Sofia, you handle the interview and the background section. Jamal, you do the data collection, timing the line during the rush on two different days. Brendan, can you take the process map and the bottleneck analysis?
+Brendan Walsh: Um, sure. Is that the flowchart thing from the lecture?
+Ananya Rao: Yes, with the cycle times. Jamal will send you the numbers. And I'll write the recommendations, the intro, and put the slides together.
+Jamal Carter: How many observations do we need for the timing? Like ten customers, fifty?
+Sofia Marchetti: Probably at least thirty to make the average mean something. We did that in statistics last year.
+Jamal Carter: Okay, thirty per day then. I can do Tuesday and Thursday at ten.
+Ananya Rao: Great. Let's set internal deadlines so we aren't panicking. Data collected by Thursday, November twentieth. Interview done by the same day. Then Brendan's process map and Sofia's section by Tuesday the twenty-fifth.
+Brendan Walsh: That's the week before Thanksgiving. I'm going home Wednesday, so I'd really need it to be done by Tuesday.
+Ananya Rao: Okay, Tuesday works. Then I'll have a full draft by Sunday the thirtieth, and we all review it Monday, December first, and practice the presentation on the second or third.
+Sofia Marchetti: Can we practice in person? Recording on Zoom always feels weird.
+Jamal Carter: Library study room works. I'll book one for Wednesday the third at six.
+Ananya Rao: Perfect, thanks Jamal. Anything we're missing?
+Brendan Walsh: Who's submitting the final report? And do we need to cite the coffee cart as a business, since it's a student run thing?
+Ananya Rao: Good point. I'll email the professor today and ask. I'll submit the report on Canvas once everyone signs off.
+Sofia Marchetti: Should we make a shared folder and a group chat so nothing gets lost?
+Ananya Rao: Yes. I'll make a Google Drive folder and send the link after this. Everyone please put your name on your section header so we know who owns what.
+Jamal Carter: Sounds good. I'll start with the timing tomorrow morning, then.
+Brendan Walsh: Cool. I'll read up on process maps tonight.
+Ananya Rao: Awesome. Thanks, everyone. Let's check in again Sunday night on the group chat.

@@ -1,0 +1,17 @@
+[Fictional sample transcript for demo purposes. Names and companies are invented.]
+Interview: Luis Fernandez for Business Analyst Intern at Meridian Freight Partners
+
+Interviewer (Colleen Brandt): Hi Luis, welcome. Let's get started. Tell me about yourself.
+Luis Fernandez: Sure, thanks for having me. So, I was born in Miami, and I grew up there until I was fourteen, and then my family moved to Worcester, Massachusetts, because of my dad's job. I went to Worcester Technical High School, where I took business and, um, a little bit of engineering, and I was in the Spanish honor society, and I played soccer for four years. Then I applied to a few colleges, and I got into Babson, and I started in the fall of twenty twenty-four. My first semester I took Foundations of Management and Entrepreneurship, which was a big part of the experience, and then in spring I took accounting, and I had a part-time job at the campus mailroom, around ten hours a week. Over the summer I worked at my uncle's auto parts shop, doing inventory and a bit of the books. Then sophomore year I took statistics and information systems, and I joined the finance club, and I became treasurer in the spring. And then this past summer I interned at a small logistics firm, where I helped with spreadsheets and delivery schedules. And now I'm a junior, studying finance and analytics, and I'm taking operations management and data analytics this semester, and I'm also a tutor at the learning center.
+Colleen Brandt: Okay. That's a lot of detail. What drew you to Meridian?
+Luis Fernandez: Um, I've always liked logistics. I think it's an interesting industry.
+Colleen Brandt: What specifically about it?
+Luis Fernandez: Just, you know, how everything moves. Trucks and, like, supply chains. It's cool.
+Colleen Brandt: Alright. Let's move on. Describe a time you used data to solve a problem.
+Luis Fernandez: Yeah. At my uncle's shop, the problem was that we kept running out of brake pads while sitting on a pile of wiper blades. Situation, the shop was losing about two sales a week to stockouts. My task was to figure out what to reorder. I exported six months of sales into a spreadsheet and sorted parts by how fast they sold. The action I took was to set a reorder point for the top twenty parts and cut orders on the slowest thirty. Within two months, stockouts dropped from about two a week to maybe one a month, and the shop freed up roughly twelve hundred dollars in cash that had been tied up in shelf stock.
+Colleen Brandt: That's a great answer, very clear. Thank you. What tools do you use for analysis?
+Luis Fernandez: Excel mostly, pivot tables, lookups. I've started learning SQL in my analytics class and I'm using it for a project on delivery times.
+Colleen Brandt: Good. We have about five minutes left. Any questions for me?
+Luis Fernandez: Yes, actually. You mentioned the intern team works on route optimization. What does the handoff look like between the analyst team and the dispatchers, and how do you find out whether a recommendation actually changed anything on the road?
+Colleen Brandt: That's one of the best questions I've heard this season. Honestly, that handoff is our biggest weak spot, and the intern project this summer is about closing it. Someone with your inventory experience would have a lot to add.
+Luis Fernandez: Great, I'd love that. Thank you so much for your time.

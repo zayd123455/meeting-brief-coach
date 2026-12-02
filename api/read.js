@@ -230,6 +230,7 @@ export default {
         return Response.json(await readVideo(checked.url.href, checked.type));
       } catch (err) {
         if (err && err.code === "NO_KEY") return Response.json({ error: "not_set_up" }, { status: 503 });
+        if (err && err.code === "NOTHING") return Response.json({ error: "no_words" }, { status: 502 });
         return Response.json({ error: "read_failed" }, { status: 502 });
       }
     }
