@@ -1,7 +1,8 @@
 // Reads a YouTube video or an Instagram post for /api/read.
-// It asks one outside service, Supadata, for two things:
+// It asks one outside service, Supadata, one request at a time:
 //   1. the transcript (what is said in the video)
-//   2. the metadata (the title, and for Instagram the caption)
+//   2. for Instagram only, the metadata (the caption and the author)
+// A YouTube title comes from YouTube's own free oEmbed address instead.
 // The key is SUPADATA_API_KEY, set only in Vercel's settings.
 //
 // The link has already been checked by read.js: it is a real youtube.com,
@@ -14,18 +15,24 @@ const MIN_TEXT = 40;        // less than this is not worth saving
 const POLL_EVERY = 1500;    // ms between checks on a long video
 const POLL_LIMIT = 30;      // give up after about 45 seconds
 
-// One GET to Supadata. Returns { status, data }. Throws on a network error.
-async function ask(path, key) {
-  const response = await fetch(API + path, {
-    headers: { "x-api-key": key },
-    signal: AbortSignal.timeout(20000)
-  });
-  let data = null;
-  try { data = await response.json(); } catch (err) { /* no JSON body */ }
-  return { status: response.status, data };
-}
-
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+// One GET to Supadata. Returns { status, data }. Throws on a network error.
+// Supadata's free plan allows one request a second and answers 429 to a
+// second one inside that second. So on a 429 we wait a little over a second
+// and try once more before giving up.
+async function ask(path, key) {
+  for (let attempt = 1; ; attempt++) {
+    const response = await fetch(API + path, {
+      headers: { "x-api-key": key },
+      signal: AbortSignal.timeout(20000)
+    });
+    if (response.status === 429 && attempt === 1) { await wait(1200); continue; }
+    let data = null;
+    try { data = await response.json(); } catch (err) { /* no JSON body */ }
+    return { status: response.status, data };
+  }
+}
 
 // The transcript as plain text, or "" when there is none (for example a photo
 // post, or a video with captions switched off).
@@ -99,22 +106,23 @@ export async function readVideo(url, type) {
   const key = process.env.SUPADATA_API_KEY;
   if (!key) throw Object.assign(new Error("no key"), { code: "NO_KEY" });
 
-  // Ask for both at once. The metadata is a nice-to-have: if it fails we
-  // still save the transcript under a plain title.
+  // One request to Supadata at a time: two at once broke its one-a-second
+  // limit and the second came back 429. The transcript goes first.
   const seen = { transcript: 0, metadata: 0 };
-  const [transcript, meta] = await Promise.all([
-    getTranscript(url, key, seen),
-    ask("/metadata?url=" + encodeURIComponent(url), key)
-      .then((r) => { seen.metadata = r.status; return r.status === 200 ? r.data : null; })
-      .catch(() => null)
-  ]);
+  const transcript = await getTranscript(url, key, seen);
 
-  // No title from the metadata? For YouTube, ask YouTube itself before we
-  // fall back to the plain "YouTube video".
-  let info = meta;
-  if (type === "youtube" && !(meta && typeof meta.title === "string" && meta.title.trim())) {
+  // The title. For YouTube we ask YouTube itself (free, no Supadata request).
+  // Instagram needs Supadata's metadata for the caption and the author.
+  // The metadata is a nice-to-have: if it fails we still save the transcript
+  // under a plain title.
+  let info = null;
+  if (type === "youtube") {
     const title = await oembedTitle(url);
-    if (title) info = { ...(meta || {}), title };
+    if (title) info = { title };
+  } else {
+    info = await ask("/metadata?url=" + encodeURIComponent(url), key)
+      .then((r) => { seen.metadata = r.status; return r.status === 200 ? r.data : null; })
+      .catch(() => null);
   }
 
   const source = buildSource(type, info, transcript);
