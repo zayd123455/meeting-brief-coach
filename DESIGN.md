@@ -80,6 +80,25 @@ identical boxes looked like a form, not like the idea above.
 - **Shadows** use the `--shadow` token only, and only on paper (the example
   brief and brief cards).
 
+## Third pass (1 December, after seeing the second version live)
+
+It was tidy but flat. These make it feel finished:
+
+- **The board has faint vertical lines**, like the lines on a coach's board,
+  made from `--on-board` at low strength. No new colour.
+- **Under the sign-in box, three numbered steps** (build your coach, bring a
+  meeting, get the brief). They are numbered because they really happen in
+  that order.
+- **The example brief sits on a second sheet**, so it reads as a stack of
+  briefs, not one card.
+- **The highlighter has soft ends**, like a real marker stroke.
+- **Briefs fold.** The newest is open. Older ones show one line: meeting type,
+  date, title, and a count ("1 went well, 2 to fix"). Click to open.
+- **While a brief is being written**, a blank sheet with "Writing your
+  brief…" waits at the top of the list, so I can see where it will land.
+- **No briefs yet** is a dashed outline of a sheet, not a bare sentence.
+- A new brief rises into place once. No other motion.
+
 ## States
 
 Every state in PROPOSAL.md has a designed look: signed out, empty ("Your coach
