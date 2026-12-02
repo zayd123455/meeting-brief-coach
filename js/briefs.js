@@ -151,6 +151,37 @@ function drawPoint(parent, point) {
   parent.append(box);
 }
 
+// ---- Printing one sheet ----
+// The Print button marks one sheet with the class "printing" (and the page
+// with it). The print rules in css/app.css show only the marked sheet. When
+// printing is over, the "afterprint" event takes the marks away again.
+// prep.js uses this too.
+
+function printSheet(sheet) {
+  sheet.open = true;                    // a folded sheet would print as one line
+  sheet.classList.add("printing");
+  document.body.classList.add("printing");
+  window.print();
+}
+
+window.addEventListener("afterprint", () => {
+  document.body.classList.remove("printing");
+  document.querySelectorAll(".paper.printing").forEach((el) => el.classList.remove("printing"));
+});
+
+// A quiet Print button for the top line of a sheet. It sits inside the
+// <summary>, so its click must not reach the summary and fold the sheet.
+function addPrintButton(parent, sheet) {
+  const button = add(parent, "button", "plain print-button", "Print");
+  button.type = "button";
+  button.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    printSheet(sheet);
+  });
+  return button;
+}
+
 function drawBrief(row) {
   const brief = row.brief;
   // A <details> element folds: the <summary> line always shows, the rest
@@ -162,6 +193,7 @@ function drawBrief(row) {
   const head = add(top, "div", "brief-head", "");
   add(head, "span", "tag", brief.meeting_type);
   add(head, "span", "when", date);
+  addPrintButton(head, card);
   add(top, "h3", "", row.title || "Meeting");
   add(top, "span", "counts", brief.went_well.length + " went well, " + brief.to_fix.length + " to fix");
 

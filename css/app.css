@@ -289,6 +289,7 @@ form:has(button[type="submit"]:disabled)::after {
   letter-spacing: 0.04em; background: var(--board); color: var(--on-board); padding: 2px 8px; border-radius: 4px;
 }
 .tag.quiet { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+.print-button { margin-left: auto; min-height: 36px; padding: 0 14px; font-size: 13px; }
 .when { font-family: "Geist Mono", ui-monospace, monospace; font-size: 13px; color: var(--muted); }
 .paper h3 { overflow-wrap: anywhere; }
 
@@ -355,4 +356,47 @@ form:has(button[type="submit"]:disabled)::after {
   .point { grid-template-columns: 1fr; gap: 10px; }
   .row.spread { align-items: stretch; }
   .row.spread button { width: 100%; }
+}
+
+
+/* ---------- Print: one sheet on a clean page ---------- */
+
+@media print {
+  /* A printed page is always white with dark text, even if the screen is in
+     dark mode. These are the same token names, so this is still a token
+     block: the only place besides the top where colour values are written. */
+  :root {
+    --bg: #FFFFFF;
+    --surface: #FFFFFF;
+    --ink: #000000;
+    --muted: #333333;
+    --line: #BBBBBB;
+    --board: #0F3D2E;
+    --on-board: #FFFFFF;
+    --mark: #FFE45C;
+    --good: #1F7A4D;
+    --fix: #C2372B;
+    --shadow: transparent;
+  }
+
+  /* Hide everything except the sheet that was marked. */
+  body.printing .band,
+  body.printing .tab > :not(#briefs):not(#prep-list),
+  body.printing #briefs > :not(#brief-list),
+  body.printing .paper:not(.printing),
+  body.printing #prep-list > :not(.printing),
+  body.printing button { display: none !important; }
+
+  /* The sheet fills the page: no frame, no shadow, no side padding. */
+  body.printing .app { max-width: none; padding: 0; }
+  body.printing .paper.printing {
+    border: none; box-shadow: none; border-radius: 0; padding: 0; margin: 0; animation: none;
+  }
+  body.printing .brief-top::after { display: none; }
+  /* The tag is dark-on-white here, so it prints even without background colours. */
+  body.printing .tag { background: none; color: var(--ink); border: 1px solid var(--ink); }
+  body.printing .point, body.printing .steps li { break-inside: avoid; }
+
+  /* Keep the highlighter behind the quotes. */
+  .quote { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
