@@ -1,0 +1,153 @@
+// "Your coach": the list of advice sources. Add a link (our /api/read reads
+// the page, then we save it in Supabase), paste text, see the list, remove one.
+// Rows are saved with the supabase-js client; row level security makes sure
+// each person only ever sees their own.
+
+const linkForm = document.getElementById("link-form");
+const linkInput = document.getElementById("link-url");
+const linkButton = document.getElementById("link-button");
+const linkMsg = document.getElementById("link-msg");
+const textForm = document.getElementById("text-form");
+const textButton = document.getElementById("text-button");
+const textMsg = document.getElementById("text-msg");
+const sourceList = document.getElementById("source-list");
+const sourceMsg = document.getElementById("source-msg");
+
+// The exact wording from PROPOSAL.md.
+const MSG_INVALID_LINK = "That is not a link I can read. Try an article, a YouTube video or an Instagram post.";
+const MSG_LINK_ERROR = "Could not read that page.";
+const MSG_NOT_READY = "YouTube and Instagram links are not switched on yet. Paste the text instead.";
+
+// Draw the list. Everything goes in with textContent, never innerHTML.
+function drawSources(rows) {
+  sourceList.replaceChildren();
+  if (rows.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    const head = document.createElement("strong");
+    head.textContent = "Your coach knows nothing yet";
+    empty.append(head, "Add a first link above, or paste some advice as text.");
+    sourceList.append(empty);
+    return;
+  }
+  for (const row of rows) {
+    const line = document.createElement("div");
+    line.className = "source";
+    const kind = document.createElement("span");
+    kind.className = "kind";
+    kind.textContent = row.type;
+    const title = document.createElement("span");
+    title.className = "title";
+    title.textContent = row.title;
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "plain";
+    remove.textContent = "Remove";
+    remove.addEventListener("click", () => removeSource(row.id, remove));
+    line.append(kind, title, remove);
+    sourceList.append(line);
+  }
+}
+
+// Load the signed-in person's sources, newest first.
+async function loadSources() {
+  try {
+    const { data, error } = await db.from("sources")
+      .select("id, type, title").order("created_at", { ascending: false });
+    if (error) throw error;
+    setMsg(sourceMsg, "", "");
+    drawSources(data);
+  } catch (err) {
+    setMsg(sourceMsg, "Could not load your sources. Reload the page to try again.", "error");
+  }
+}
+
+async function removeSource(id, button) {
+  button.disabled = true;
+  try {
+    const { error } = await db.from("sources").delete().eq("id", id);
+    if (error) throw error;
+    await loadSources();
+  } catch (err) {
+    button.disabled = false;
+    setMsg(sourceMsg, "Could not remove that source. Try again.", "error");
+  }
+}
+
+// Save one source row. Returns true if it worked.
+async function saveSource(row, msgEl) {
+  try {
+    const { error } = await db.from("sources").insert(row);
+    if (error) throw error;
+    return true;
+  } catch (err) {
+    setMsg(msgEl, "Could not save that source. Try again.", "error");
+    return false;
+  }
+}
+
+// Ask our function to read a link. Returns {type, title, text}, or null after
+// showing the right message under the box.
+async function readLink(url) {
+  try {
+    const token = await getToken();
+    const response = await fetch("/api/read", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+      body: JSON.stringify({ url })
+    });
+    if (response.ok) return await response.json();
+
+    let code = "";
+    try { code = (await response.json()).error; } catch (err) { /* no body */ }
+    if (code === "invalid_link") setMsg(linkMsg, MSG_INVALID_LINK, "error");
+    else if (code === "not_ready") setMsg(linkMsg, MSG_NOT_READY, "error");
+    else if (code === "unauthorized") setMsg(linkMsg, "Please sign in again.", "error");
+    else setMsg(linkMsg, MSG_LINK_ERROR, "error");
+    return null;
+  } catch (err) {
+    setMsg(linkMsg, MSG_LINK_ERROR, "error");
+    return null;
+  }
+}
+
+linkForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const url = linkInput.value.trim();
+  if (!url) {
+    setMsg(linkMsg, MSG_INVALID_LINK, "error");
+    return;
+  }
+  const isVideo = /youtube\.com|youtu\.be/i.test(url);
+  linkButton.disabled = true;
+  setMsg(linkMsg, isVideo ? "Reading the video…" : "Reading the page…", "status");
+
+  const page = await readLink(url);
+  if (page && await saveSource({ url, type: page.type, title: page.title, text: page.text }, linkMsg)) {
+    linkInput.value = "";
+    setMsg(linkMsg, "", "");
+    await loadSources();
+  }
+  linkButton.disabled = false;
+});
+
+textForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const title = document.getElementById("text-title").value.trim();
+  const text = document.getElementById("text-body").value.trim();
+  if (!title || !text) {
+    setMsg(textMsg, "Add a title and some text first.", "error");
+    return;
+  }
+  textButton.disabled = true;
+  setMsg(textMsg, "Saving…", "status");
+  if (await saveSource({ type: "text", title, text }, textMsg)) {
+    textForm.reset();
+    setMsg(textMsg, "", "");
+    await loadSources();
+  }
+  textButton.disabled = false;
+});
+
+document.addEventListener("signedin", loadSources);
+document.addEventListener("signedout", () => sourceList.replaceChildren());

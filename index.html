@@ -42,12 +42,37 @@
 
   <!-- SIGNED IN: the three sections from DESIGN.md go here. -->
   <main class="wrap" id="signed-in" hidden>
-    <p class="hint" style="margin-top:32px">You are signed in.</p>
+
+    <!-- 1. YOUR COACH: the advice the briefs are built from. -->
+    <section id="coach">
+      <h2>Your coach</h2>
+      <p class="hint">Add advice you trust. Paste a link, or paste the text itself.</p>
+
+      <form class="card" id="link-form">
+        <label for="link-url">Link to an article, a YouTube video or an Instagram post</label>
+        <input type="url" id="link-url" placeholder="https://" autocomplete="off">
+        <button type="submit" id="link-button">Add</button>
+        <p class="msg" id="link-msg" role="status"></p>
+      </form>
+
+      <form class="card" id="text-form">
+        <label for="text-title">Or paste text: a title</label>
+        <input type="text" id="text-title" autocomplete="off">
+        <label for="text-body">The text</label>
+        <textarea id="text-body"></textarea>
+        <button type="submit" id="text-button">Save text</button>
+        <p class="msg" id="text-msg" role="status"></p>
+      </form>
+
+      <div class="card" id="source-list"></div>
+      <p class="msg" id="source-msg" role="status"></p>
+    </section>
   </main>
 
   <!-- supabase-js, pinned to one exact version. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="js/config.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/sources.js"></script>
 </body>
 </html>

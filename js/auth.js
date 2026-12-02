@@ -97,11 +97,13 @@ function showSession(session) {
   const newId = user ? user.id : null;
   if (newId === currentUserId) return;      // same person: nothing to reload
   currentUserId = newId;
+  // setTimeout lets Supabase finish its own work before the other files
+  // start calling it.
   if (user) {
-    document.dispatchEvent(new Event("signedin"));
+    setTimeout(() => document.dispatchEvent(new Event("signedin")), 0);
   } else {
     authForm.reset();
-    document.dispatchEvent(new Event("signedout"));
+    setTimeout(() => document.dispatchEvent(new Event("signedout")), 0);
   }
 }
 
