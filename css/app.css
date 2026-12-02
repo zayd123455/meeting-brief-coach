@@ -77,14 +77,41 @@ p { margin: 0; }
 
 /* ---------- Signed out: the green board ---------- */
 
-.board { background: var(--board); color: var(--on-board); min-height: calc(100vh - 56px); }
+.board {
+  background-color: var(--board); color: var(--on-board); min-height: calc(100vh - 56px);
+  /* Faint vertical lines, like a coach's board. Made from --on-board. */
+  background-image: repeating-linear-gradient(90deg,
+    transparent 0 119px, color-mix(in srgb, var(--on-board) 6%, transparent) 119px 120px);
+}
 .board-grid {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
   gap: 64px; align-items: center; padding-top: 56px; padding-bottom: 72px;
 }
 .pitch .lede { font-size: 20px; line-height: 1.5; margin: 20px 0 32px; max-width: 34em; opacity: 0.86; }
 .pitch .card { max-width: 440px; color: var(--ink); }
-.sample { transform: rotate(1.5deg); color: var(--ink); }
+.sample {
+  transform: rotate(1.5deg); color: var(--ink); position: relative;
+  /* The sheet itself is drawn by ::after below, so a second sheet can sit behind it. */
+  background: none; border: none; box-shadow: none;
+}
+.sample::before, .sample::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 4px; }
+/* The sheet behind: a little darker, turned the other way. */
+.sample::before {
+  background: color-mix(in srgb, var(--surface) 78%, var(--board));
+  transform: rotate(-4deg) translate(-10px, 8px);
+}
+/* The sheet in front. */
+.sample::after { background: var(--surface); box-shadow: 0 18px 40px -18px var(--shadow); }
+
+/* The three steps under the sign-in box. */
+.how {
+  list-style: none; margin: 0 auto; padding-top: 32px; padding-bottom: 72px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px;
+  border-top: 1px solid color-mix(in srgb, var(--on-board) 22%, transparent);
+}
+.how .n { font-family: "Geist Mono", ui-monospace, monospace; font-size: 13px; color: var(--mark); }
+.how h3 { font-size: 28px; margin: 6px 0 8px; }
+.how p { opacity: 0.82; }
 
 /* ---------- Forms, inputs, buttons ---------- */
 
@@ -194,7 +221,36 @@ form:has(button[type="submit"]:disabled)::after {
   background: var(--surface); border: 1px solid var(--line); border-radius: 4px;
   padding: 32px 36px; box-shadow: 0 1px 0 var(--line), 0 18px 40px -18px var(--shadow);
 }
-.brief { margin-bottom: 32px; }
+.brief { margin-bottom: 20px; }
+
+/* Briefs fold. The summary line always shows. */
+.brief-top { cursor: pointer; list-style: none; position: relative; padding-right: 36px; }
+.brief-top::-webkit-details-marker { display: none; }
+.brief-top::after {            /* the small arrow on the right */
+  content: ""; position: absolute; right: 4px; top: 8px; width: 10px; height: 10px;
+  border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg);
+}
+.brief[open] .brief-top::after { transform: rotate(-135deg); top: 14px; }
+.counts { font-family: "Geist Mono", ui-monospace, monospace; font-size: 13px; color: var(--muted); display: block; margin-top: 6px; }
+.brief:not([open]) { padding-top: 22px; padding-bottom: 22px; }
+.brief:not([open]) h3 { font-size: 20px; }
+
+/* The blank sheet that waits while a brief is written. */
+.waiting {
+  margin-bottom: 20px; min-height: 140px; display: flex; align-items: center; justify-content: center;
+  color: var(--muted); border-style: dashed;
+}
+/* "No briefs yet": the outline of a sheet. */
+#brief-list > .empty {
+  border: 1px dashed var(--line); border-radius: 4px; padding: 48px 24px; text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #brief-list > .brief:first-child { animation: land 0.45s ease-out both; }
+  .waiting { animation: breathe 1.4s ease-in-out infinite alternate; }
+  @keyframes land { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes breathe { from { opacity: 0.55; } to { opacity: 1; } }
+}
 .brief-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
 .tag {
   font-family: "Geist Mono", ui-monospace, monospace; font-size: 13px; text-transform: uppercase;
@@ -222,10 +278,12 @@ form:has(button[type="submit"]:disabled)::after {
 }
 .quote {
   font-family: "Newsreader", Georgia, serif; font-style: italic; font-size: 20px; line-height: 1.6;
-  background: var(--mark); padding: 2px 4px;
+  /* Soft ends, like a real marker stroke. */
+  background: linear-gradient(100deg, transparent 0, var(--mark) 6px, var(--mark) calc(100% - 6px), transparent 100%);
+  padding: 2px 8px; margin-left: -4px;
   box-decoration-break: clone; -webkit-box-decoration-break: clone; overflow-wrap: anywhere;
 }
-.quote.missing { background: none; padding-left: 0; }
+.quote.missing { background: none; padding-left: 0; margin-left: 0; }
 .not-found { font-family: "Geist Mono", ui-monospace, monospace; font-size: 13px; color: var(--fix); display: block; margin-top: 6px; }
 .note { font-size: 16px; line-height: 1.5; }
 .source-name {
@@ -254,7 +312,10 @@ form:has(button[type="submit"]:disabled)::after {
   h1 { font-size: 40px; }
   h2 { font-size: 28px; }
   .board-grid { grid-template-columns: 1fr; gap: 40px; padding-top: 32px; padding-bottom: 48px; }
+  .how { grid-template-columns: 1fr; gap: 24px; padding-bottom: 48px; }
+  .how h3 { font-size: 20px; }
   .sample { transform: none; }
+  .sample::before { display: none; }
   .app { grid-template-columns: 1fr; gap: 40px; padding-top: 24px; }
   #coach { position: static; }
   .main-col { gap: 40px; }

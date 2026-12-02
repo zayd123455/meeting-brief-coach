@@ -66,6 +66,9 @@ async function writeBrief() {
   retryButton.hidden = true;
   meetingButton.textContent = "Writing your brief…";
   setMsg(meetingMsg, "Writing your brief…", "status");
+  // A blank sheet waits at the top of the list, where the brief will land.
+  const waiting = add(briefList, "div", "paper waiting", "Writing your brief…");
+  briefList.prepend(waiting);
 
   let ok = false;
   try {
@@ -95,6 +98,7 @@ async function writeBrief() {
     ok = false;
   }
 
+  waiting.remove();
   meetingButton.disabled = false;
   retryButton.disabled = false;
   meetingButton.textContent = "Write my brief";
@@ -148,13 +152,17 @@ function drawPoint(parent, point) {
 
 function drawBrief(row) {
   const brief = row.brief;
-  const card = document.createElement("article");
+  // A <details> element folds: the <summary> line always shows, the rest
+  // shows only when it is open.
+  const card = document.createElement("details");
   card.className = "paper brief";
   const date = new Date(row.created_at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
-  const head = add(card, "div", "brief-head", "");
+  const top = add(card, "summary", "brief-top", "");
+  const head = add(top, "div", "brief-head", "");
   add(head, "span", "tag", brief.meeting_type);
   add(head, "span", "when", date);
-  add(card, "h3", "", row.title || "Meeting");
+  add(top, "h3", "", row.title || "Meeting");
+  add(top, "span", "counts", brief.went_well.length + " went well, " + brief.to_fix.length + " to fix");
 
   add(card, "h4", "good", "Went well");
   if (brief.went_well.length === 0) add(card, "p", "hint", "Nothing to point out.");
@@ -188,7 +196,11 @@ async function loadBriefs() {
     if (data.length === 0) {
       add(briefList, "p", "empty", "No briefs yet. Upload or paste a transcript above.");
     }
-    data.forEach((row) => briefList.append(drawBrief(row)));
+    data.forEach((row, i) => {
+      const card = drawBrief(row);
+      card.open = i === 0;            // the newest brief starts open
+      briefList.append(card);
+    });
   } catch (err) {
     setMsg(briefMsg, "Could not load your briefs. Reload the page to try again.", "error");
   }
