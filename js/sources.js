@@ -12,6 +12,7 @@ const textButton = document.getElementById("text-button");
 const textMsg = document.getElementById("text-msg");
 const sourceList = document.getElementById("source-list");
 const sourceMsg = document.getElementById("source-msg");
+const starterList = document.getElementById("starter-list");
 
 // The exact wording from PROPOSAL.md.
 const MSG_INVALID_LINK = "That is not a link I can read. Try an article, a YouTube video or an Instagram post.";
@@ -26,7 +27,7 @@ function drawSources(rows) {
     empty.className = "empty";
     const head = document.createElement("strong");
     head.textContent = "Your coach knows nothing yet";
-    empty.append(head, "Add a first link above, or paste some advice as text.");
+    empty.append(head, "Add your own above, or use the starters below.");
     sourceList.append(empty);
     return;
   }
@@ -156,3 +157,93 @@ textForm.addEventListener("submit", async (event) => {
 
 document.addEventListener("signedin", loadSources);
 document.addEventListener("signedout", () => sourceList.replaceChildren());
+
+
+// ---- Starter sources and their switches ----
+// Which starters are switched OFF is remembered on this device, for this
+// person, in localStorage. Everything starts on.
+
+let offIds = [];   // ids of the starters that are switched off
+
+function offKey() {
+  return "mbc-starters-off-" + currentUserId;   // currentUserId is set in auth.js
+}
+
+function loadOff() {
+  offIds = [];
+  try {
+    const saved = JSON.parse(localStorage.getItem(offKey()));
+    if (Array.isArray(saved)) offIds = saved;
+  } catch (err) {
+    // No storage, or damaged: everything stays on.
+  }
+}
+
+function saveOff() {
+  try {
+    localStorage.setItem(offKey(), JSON.stringify(offIds));
+  } catch (err) {
+    // The switch still works until the page is reloaded.
+  }
+}
+
+// The switched-on starters, as the {title, text} pairs the model gets.
+// briefs.js and prep.js send these after the person's own sources.
+function activeStarters() {
+  return STARTERS.filter((s) => !offIds.includes(s.id)).map((s) => ({ title: s.title, text: s.text }));
+}
+
+function drawStarters() {
+  starterList.replaceChildren();
+  if (STARTERS.length === 0) {
+    const none = document.createElement("p");
+    none.className = "empty";
+    none.textContent = "No starter sources yet.";
+    starterList.append(none);
+    return;
+  }
+  for (const s of STARTERS) {
+    const line = document.createElement("div");
+    line.className = "source starter";
+    if (offIds.includes(s.id)) line.classList.add("off");
+
+    const kind = document.createElement("span");
+    kind.className = "kind";
+    kind.textContent = s.type;
+    const title = document.createElement("a");
+    title.className = "title";
+    title.href = s.url;
+    title.target = "_blank";
+    title.rel = "noopener";
+    title.textContent = s.title;
+    const by = document.createElement("span");
+    by.className = "by";
+    by.textContent = s.by;
+
+    // The switch: a real checkbox, with a label for screen readers.
+    const label = document.createElement("label");
+    label.className = "switch";
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.setAttribute("role", "switch");
+    box.checked = !offIds.includes(s.id);
+    const track = document.createElement("span");
+    track.className = "track";
+    const words = document.createElement("span");
+    words.className = "sr";
+    words.textContent = "Use " + s.title + " in my briefs";
+    label.append(box, track, words);
+    box.addEventListener("change", () => {
+      offIds = offIds.filter((id) => id !== s.id);
+      if (!box.checked) offIds.push(s.id);
+      line.classList.toggle("off", !box.checked);
+      saveOff();
+    });
+
+    line.append(kind, title, by, label);
+    starterList.append(line);
+  }
+}
+
+document.addEventListener("signedin", () => { loadOff(); drawStarters(); });
+document.addEventListener("signedout", () => { offIds = []; starterList.replaceChildren(); });

@@ -72,15 +72,16 @@ async function writeBrief() {
 
   let ok = false;
   try {
-    // The person's sources go along with the transcript.
-    const found = await db.from("sources").select("title, text");
+    // The person's own sources go first, then the switched-on starters.
+    const found = await db.from("sources").select("title, text").order("created_at", { ascending: false });
     if (found.error) throw found.error;
+    const allSources = found.data.concat(activeStarters());
 
     const token = await getToken();
     const response = await fetch("/api/brief", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
-      body: JSON.stringify({ transcript: kept.transcript, sources: found.data })
+      body: JSON.stringify({ transcript: kept.transcript, sources: allSources })
     });
     if (!response.ok) throw new Error("brief failed");
     const result = await response.json();

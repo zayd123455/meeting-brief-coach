@@ -73,6 +73,23 @@ export function buildSource(type, meta, transcript) {
   return { type, title: title.slice(0, 200), text };
 }
 
+// YouTube's own public oEmbed address gives the real title of a video. The
+// host is fixed (only the link is passed along, encoded), it has its own
+// 8 second limit, and any failure just returns "".
+async function oembedTitle(url) {
+  try {
+    const response = await fetch(
+      "https://www.youtube.com/oembed?url=" + encodeURIComponent(url) + "&format=json",
+      { signal: AbortSignal.timeout(8000) }
+    );
+    if (!response.ok) return "";
+    const data = await response.json();
+    return typeof data.title === "string" ? data.title.trim() : "";
+  } catch (err) {
+    return "";
+  }
+}
+
 // Called by read.js. Returns { type, title, text }, or throws an Error whose
 // .code is "NO_KEY" (not set up) or "NOTHING" (no transcript and no caption).
 export async function readVideo(url, type) {
@@ -88,7 +105,15 @@ export async function readVideo(url, type) {
       .catch(() => null)
   ]);
 
-  const source = buildSource(type, meta, transcript);
+  // No title from the metadata? For YouTube, ask YouTube itself before we
+  // fall back to the plain "YouTube video".
+  let info = meta;
+  if (type === "youtube" && !(meta && typeof meta.title === "string" && meta.title.trim())) {
+    const title = await oembedTitle(url);
+    if (title) info = { ...(meta || {}), title };
+  }
+
+  const source = buildSource(type, info, transcript);
   if (!source) throw Object.assign(new Error("nothing to read"), { code: "NOTHING" });
   return source;
 }

@@ -118,7 +118,7 @@
     <!-- TAB 2, PREP: filled in by js/prep.js. -->
     <section class="tab" id="tab-prep" hidden>
       <h2>Prep</h2>
-      <p class="hint">PREP_PLACEHOLDER</p>
+      <p class="hint">Notes for your next meeting will go here.</p>
     </section>
 
     <!-- TAB 3, COACH: the advice the briefs are built from. -->
@@ -147,8 +147,15 @@
         </form>
       </details>
 
+      <!-- The person's own sources, newest first. -->
+      <h3 class="list-head">Your sources</h3>
       <div id="source-list"></div>
       <p class="msg" id="source-msg" role="status"></p>
+
+      <!-- The starters that come with the app, each with a switch. -->
+      <h3 class="list-head">Starter sources</h3>
+      <p class="hint">These come with the app. Switch off any advice you do not want your briefs to use.</p>
+      <div id="starter-list"></div>
     </section>
   </main>
 

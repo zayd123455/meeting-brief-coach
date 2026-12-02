@@ -200,7 +200,6 @@ form:has(button[type="submit"]:disabled)::after {
 .fold[open] summary { color: var(--ink); }
 .fold button { margin-top: 12px; }
 
-#source-list { margin-top: 24px; }
 .empty { color: var(--muted); }
 .empty strong {
   font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: 20px;
@@ -216,6 +215,32 @@ form:has(button[type="submit"]:disabled)::after {
 }
 .source .title { grid-column: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 500; line-height: 1.35; }
 .source button { grid-column: 2; grid-row: 1 / span 2; min-height: 36px; padding: 0 12px; font-size: 13px; }
+
+.list-head { font-size: 28px; margin-top: 40px; }
+.list-head + .hint { margin-bottom: 8px; }
+#source-list { margin-top: 12px; }
+
+/* A starter row: type, linked title, who made it, and a switch on the right. */
+.source.starter { grid-template-columns: minmax(0, 1fr) auto; }
+.source.starter .title { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.source .by { grid-column: 1; color: var(--muted); font-size: 13px; }
+.source.starter .switch { grid-column: 2; grid-row: 1 / span 3; }
+.source.starter.off { opacity: 0.55; }
+
+/* The switch: a real checkbox, hidden but still clickable and focusable,
+   with a 40 by 24 pill drawn after it. --line when off, --good when on. */
+.switch { position: relative; display: block; width: 40px; height: 24px; margin: 0; cursor: pointer; }
+.switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.switch .track { position: absolute; inset: 0; border-radius: 12px; background: var(--line); transition: background 0.15s; }
+.switch .track::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
+  border-radius: 50%; background: var(--surface); box-shadow: 0 1px 2px var(--shadow); transition: transform 0.15s;
+}
+.switch input:checked + .track { background: var(--good); }
+.switch input:checked + .track::after { transform: translateX(16px); }
+.switch input:focus-visible + .track { outline: 2px solid var(--board); outline-offset: 2px; }
+/* Words for screen readers only. */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* New meeting */
 .composer textarea { min-height: 190px; }
