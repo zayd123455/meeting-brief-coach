@@ -69,6 +69,29 @@ These add to the table in PROPOSAL.md.
 | Prep, in use | The same, with two past briefs saved | Notes with what to do, questions to ask, and "watch for" points that come from my past briefs. Each "to do" names a source or says general advice |
 | Prep, error | The same with DevTools set to Offline | "Could not write your prep notes right now. What you typed is kept, try again." with Retry |
 
+## Third round, 2 December (evening)
+
+After using the live app, the content of a brief was right but reading one
+was not: a brief was one long sheet under the input box, and the newest one
+pushed everything else down.
+
+| # | Question | Agent recommended | My decision | Why |
+|---|---|---|---|---|
+| 16 | How do I read a brief? | Keep each brief as a folding sheet in the list | **Changed.** Every brief gets its own page, laid out to fit on one screen: To fix, Went well and Next steps side by side | I want to see the whole result at a glance, not scroll a sheet |
+| 17 | What is the Briefs tab then? | The input box and the folding sheets | **Changed.** A short New brief box, then my briefs as cards: type, date, title, how many went well and to fix, and the first thing to fix | The list is for finding a brief; the page is for reading it |
+| 18 | What happens after I write a brief? | It appears at the top of the list | **Changed.** I am taken straight to its page | The brief is what I came for |
+
+### New states and their tests (third round)
+
+| State | Test: what I do | What I should see |
+|---|---|---|
+| Brief page | Click a brief card | Its own page (the address ends in #brief/ and its id): title, type, date, then To fix, Went well and Next steps side by side, all on one screen on a laptop |
+| Brief page, back | Press All briefs, or the browser's back button | The Briefs tab, with the cards |
+| Brief page, reload | Reload on a brief page | The same brief again |
+| Brief page, not found | Change the id in the address to one that does not exist | "That brief was not found." with a link back to All briefs |
+| After writing | Write a brief from a sample transcript | When it is saved, the page switches to the new brief's page |
+| Brief page, phone | Open a brief at 380px wide | The three groups stack: To fix, Went well, Next steps. No sideways scrolling |
+
 ## What version 1 does
 
 1. Sign up and sign in with email and password. Signed out, a visitor sees
@@ -123,6 +146,9 @@ Ideas that came up and are not in version 1:
 Recorded here with the date when something moves between version 1 and the
 Later list.
 
+- 2 Dec (evening): a page per brief and brief cards in the Briefs tab
+  (decisions 16 to 18). The folding sheets in the list are gone; Prep keeps
+  its sheets.
 - 2 Dec: added a Sample transcripts page (demo/): ten made-up meetings a
   student might have, each loaded into New meeting with one click, so the
   brief can be shown in class without a real recording. Every name and

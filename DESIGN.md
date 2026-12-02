@@ -167,6 +167,47 @@ New and changed tokens:
 | `--margin` | `#E8A39C` | `#7A3A34` | the pad's red margin line |
 | `--shadow` | `rgba(3, 22, 15, 0.42)` | `rgba(0, 0, 0, 0.6)` | sheets now sit on the green board, so the shadow is deeper |
 
+## Sixth pass (2 December, evening): a page per brief, a calm app
+
+The fifth pass put the green board under the whole app. In use it was heavy,
+and the real problem was elsewhere: a brief was a long sheet to scroll. This
+pass replaces the fifth pass where they disagree.
+
+- **The board stays where it works**: the signed-out page and the band at the
+  top. Signed in, the page is `--bg`, a calm light grey-green, so the briefs
+  are the brightest thing on screen.
+- **Briefs tab:** a compact New brief box (the ruled pad, 8 lines high), then
+  **Your briefs** as a grid of cards, two across on a laptop, one on a phone.
+  A card shows the stamp (meeting type), the date, the title, two counts with
+  their marks (tick and number for went well, arrow and number for to fix) and
+  one line: the first thing to fix. The whole card is a link. Hovering lifts it
+  2px.
+- **The brief page** (`#brief/<id>`) is the centre of the app and fits one
+  laptop screen:
+
+  ```
+  ← All briefs                                             Print
+  [Sales call]  2 Dec 2026
+  02 sales call talks too much                    ✓ 2   → 3   ☐ 3
+  ┌──── To fix ─────────┬──── Went well ──────┬─ Next steps ──┐
+  │ "my words" (marker) │ "my words" (marker) │ ☐ step        │
+  │ the coach's note    │ the coach's note    │ ☐ step        │
+  │ From: source        │ From: source        │ ☐ step        │
+  └─────────────────────┴─────────────────────┴───────────────┘
+  ```
+
+  To fix comes first, because it is what I act on. Each point is a white card
+  with a 3px left edge in its pen colour (`--fix` or `--good`), the quote on
+  the highlighter, the note, and the source in italic. Next steps is a narrow
+  checklist column. Below 1100px Next steps moves under the other two; on a
+  phone all three stack in the order To fix, Went well, Next steps.
+- **The highlighter still draws** across each quote in turn when the page
+  opens. It is the one moment of motion.
+- **Print** prints the brief page alone, on white, with the three groups one
+  after another.
+- Kept from the fifth pass: the ruled pad, the stamp, the drawn tick and arrow,
+  "From:" lines, no mono capitals, starters grouped, Coach sections on sheets.
+
 ## States
 
 Every state in PROPOSAL.md has a designed look: signed out, empty ("Your coach
