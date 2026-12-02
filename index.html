@@ -115,10 +115,25 @@
       </section>
     </section>
 
-    <!-- TAB 2, PREP: filled in by js/prep.js. -->
+    <!-- TAB 2, PREP: describe the next meeting, get prep notes. js/prep.js. -->
     <section class="tab" id="tab-prep" hidden>
       <h2>Prep</h2>
-      <p class="hint">Notes for your next meeting will go here.</p>
+      <p class="hint">Before a call, tell us what is coming. The notes use your sources and the points your past briefs said to fix.</p>
+
+      <form class="card composer" id="prep-form">
+        <label for="prep-text">Tell us about your next meeting</label>
+        <textarea id="prep-text" placeholder="For example: Tuesday at 2pm, a first sales call with the owner of a small gym. They asked for a quote on a new website. I want to find out their budget before I talk about price."></textarea>
+        <div class="row spread">
+          <span></span>
+          <button type="submit" id="prep-button">Write my prep notes</button>
+        </div>
+        <p class="msg" id="prep-msg" role="status"></p>
+        <button type="button" id="prep-retry" hidden>Retry</button>
+      </form>
+
+      <h3 class="list-head">Saved prep notes</h3>
+      <div id="prep-list"></div>
+      <p class="msg" id="prep-list-msg" role="status"></p>
     </section>
 
     <!-- TAB 3, COACH: the advice the briefs are built from. -->
@@ -166,6 +181,7 @@
   <script src="js/starters.js"></script>
   <script src="js/sources.js"></script>
   <script src="js/briefs.js"></script>
+  <script src="js/prep.js"></script>
   <script src="js/tabs.js"></script>
 </body>
 </html>
