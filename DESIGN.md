@@ -38,7 +38,7 @@ a mark in front (a tick or an arrow drawn in CSS).
   words always look different from the coach's.
 - **Geist** for everything you operate: labels, buttons, inputs, notes.
   16px body, 1.55 line height.
-- **Geist Mono** for small labels: the source type, the meeting type, dates.
+- ~~**Geist Mono** for small labels~~ (dropped in the fifth pass).
 - Scale: 13, 16, 20, 28, 40, and 64 for the signed-out headline only.
 
 ## Layout
@@ -117,6 +117,55 @@ It was tidy but flat. These make it feel finished:
   off, `--good` when on.
 - **Print:** each sheet has a quiet Print button. Printing shows only that
   sheet: white page, black text, no band, no buttons, the highlighter kept.
+
+## Fifth pass (2 December, the night before the demo): the board everywhere
+
+The landing page had an idea (a coach's green board with marked-up paper on
+it) and the signed-in app dropped it: white boxes on an off-white page, every
+label in mono capitals. This pass carries the board into the app and makes the
+paper feel like paper. It replaces the parts of the passes above that it
+contradicts.
+
+- **The whole page is the board when signed in**, not only the band. Headings
+  and hints for each tab sit on the board in `--on-board`. Everything you read
+  or type is on a sheet of paper (`--surface`) laid on the board, with the
+  board's faint lines and a fine grain behind it.
+- **New meeting is a ruled pad.** The transcript box has ruled lines in
+  `--rule` and a red margin line, like a pad you hand your coach. The file
+  upload, "Try a sample transcript" and Write my brief sit along the bottom of
+  the same sheet.
+- **The one memorable moment: the highlighter draws.** When a brief appears or
+  is opened, each quote's highlighter stroke draws across it from left to
+  right, one after another, like a real marker. The example on the signed-out
+  page does it once when the page loads. Nothing else moves on its own. With
+  reduced motion the strokes are simply there.
+- **Hand-drawn marks.** "Went well" has a drawn tick and "To fix" a drawn arrow
+  (small SVGs used as masks, so they take the colour of `--good` and `--fix`).
+  Section names are sentence case in Newsreader, not capitals.
+- **The meeting type is an ink stamp**: the words "Sales call", "Interview" or
+  "Other" in a thin `--board` frame, turned a little, like a rubber stamp on
+  the sheet.
+- **The newest sheet has a strip of tape** across its top edge, because it is
+  the one just added. Older briefs are folded and stacked a little closer,
+  like a pile.
+- **No mono and no capitals for labels.** Geist Mono is dropped. Dates, counts,
+  source types and "Source:" lines are Geist or Newsreader italic in sentence
+  case: "From: How I use BANT to qualify prospects".
+- **Coach tab:** "Your sources" and "Starter sources" are each one sheet. The
+  starters are split under two headings, Sales calls and Interviews, because
+  that is how the 20 starters really divide.
+- **The tab underline is a highlighter stroke** in `--mark` with soft ends,
+  the same stroke as a quote.
+- **Buttons:** on paper, primary is `--board`; on the board, primary is
+  `--mark` with `--ink` text. 8px radius. A pressed button moves down 1px.
+
+New and changed tokens:
+
+| Token | Light | Dark | Used for |
+|---|---|---|---|
+| `--rule` | `#D5E2EE` | `#2B3A47` | ruled lines on the pad |
+| `--margin` | `#E8A39C` | `#7A3A34` | the pad's red margin line |
+| `--shadow` | `rgba(3, 22, 15, 0.42)` | `rgba(0, 0, 0, 0.6)` | sheets now sit on the green board, so the shadow is deeper |
 
 ## States
 
