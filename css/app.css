@@ -388,8 +388,8 @@ form:has(button[type="submit"]:disabled)::after {
 
   /* Hide everything except the sheet that was marked. */
   body.printing .band,
-  body.printing .tab > :not(#briefs):not(#prep-list),
-  body.printing #briefs > :not(#brief-list),
+  body.printing .tab > :not(#past-briefs):not(#prep-list),
+  body.printing #past-briefs > :not(#brief-list),
   body.printing .paper:not(.printing),
   body.printing #prep-list > :not(.printing),
   body.printing button { display: none !important; }
