@@ -136,20 +136,25 @@ function add(parent, tag, className, text) {
 function drawPoint(parent, point) {
   const box = document.createElement("div");
   box.className = "point";
-  const quote = add(box, "span", point.found ? "quote" : "quote missing", "“" + point.quote + "”");
-  if (!point.found) add(box, "span", "not-found", "not found in your transcript");
-  add(box, "p", "note", point.note);
-  add(box, "span", "source-name", "Source: " + point.source);
+  // Left: my own words. Right: the coach's note, in the margin.
+  const said = add(box, "div", "said", "");
+  add(said, "span", point.found ? "quote" : "quote missing", "“" + point.quote + "”");
+  if (!point.found) add(said, "span", "not-found", "not found in your transcript");
+  const margin = add(box, "div", "margin", "");
+  add(margin, "p", "note", point.note);
+  add(margin, "span", "source-name", "Source: " + point.source);
   parent.append(box);
 }
 
 function drawBrief(row) {
   const brief = row.brief;
   const card = document.createElement("article");
-  card.className = "card brief";
-  add(card, "h3", "", brief.meeting_type);
+  card.className = "paper brief";
   const date = new Date(row.created_at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
-  add(card, "div", "when", date + " · " + (row.title || "Meeting"));
+  const head = add(card, "div", "brief-head", "");
+  add(head, "span", "tag", brief.meeting_type);
+  add(head, "span", "when", date);
+  add(card, "h3", "", row.title || "Meeting");
 
   add(card, "h4", "good", "Went well");
   if (brief.went_well.length === 0) add(card, "p", "hint", "Nothing to point out.");
@@ -160,7 +165,7 @@ function drawBrief(row) {
   brief.to_fix.forEach((p) => drawPoint(card, p));
 
   add(card, "h4", "", "Next steps");
-  const steps = add(card, "ul", "", "");
+  const steps = add(card, "ul", "steps", "");
   brief.next_steps.forEach((s) => add(steps, "li", "", s));
 
   if (brief.transcript_cut) {

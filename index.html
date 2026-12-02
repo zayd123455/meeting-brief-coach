@@ -6,12 +6,12 @@
   <title>Meeting Brief Coach</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600&family=Geist+Mono&family=Newsreader:ital@1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 
-  <!-- The coloured band at the top: always there. -->
+  <!-- The green band at the top: always there. -->
   <header class="band">
     <div class="wrap">
       <span class="name">Meeting Brief Coach</span>
@@ -22,75 +22,115 @@
     </div>
   </header>
 
-  <!-- SIGNED OUT: what it does, and the sign-in box. Nothing else. -->
-  <main class="wrap" id="signed-out" hidden>
-    <div class="hero">
-      <h1>Turn every call into a coaching brief.</h1>
-      <p>Give it advice you trust: articles, YouTube videos and Instagram posts. After a sales call or an interview, upload the transcript. It tells you what went well and what to fix, quoting your own words and the advice it came from.</p>
+  <!-- SIGNED OUT: the green board. What it does, the sign-in box, and one
+       example brief so a visitor sees what they will get. -->
+  <main class="board" id="signed-out" hidden>
+    <div class="wrap board-grid">
+      <div class="pitch">
+        <h1>Turn every call into a coaching brief.</h1>
+        <p class="lede">Give it advice you trust: articles, YouTube videos and Instagram posts. After a sales call or an interview, upload the transcript. It tells you what went well and what to fix, quoting your own words and the advice it came from.</p>
+        <form class="card" id="auth-form">
+          <h3 id="auth-title">Sign in</h3>
+          <label for="email">Email</label>
+          <input type="email" id="email" autocomplete="email" required>
+          <label for="password">Password</label>
+          <input type="password" id="password" autocomplete="current-password" minlength="6" required>
+          <div class="row">
+            <button type="submit" id="auth-submit">Sign in</button>
+            <button type="button" class="link-button" id="auth-toggle">New here? Create an account</button>
+          </div>
+          <p class="msg" id="auth-msg" role="status"></p>
+        </form>
+      </div>
+
+      <!-- A made-up example, labelled as one. Not anyone's real call. -->
+      <article class="paper sample" aria-label="An example brief">
+        <div class="brief-head">
+          <span class="tag">Example</span>
+          <span class="tag quiet">Sales call</span>
+        </div>
+        <h3>Intro call with a gym owner</h3>
+        <h4 class="fix">To fix</h4>
+        <div class="point">
+          <div class="said"><span class="quote">“Yeah, we can definitely do all of that for you.”</span></div>
+          <div class="margin">
+            <p class="note">You agreed to everything before asking what they have set aside. Ask about budget first, then say what fits.</p>
+            <span class="source-name">Source: your saved article on qualifying</span>
+          </div>
+        </div>
+        <h4 class="good">Went well</h4>
+        <div class="point">
+          <div class="said"><span class="quote">“What made you look for help now, and not six months ago?”</span></div>
+          <div class="margin">
+            <p class="note">A good question about timing. It got them to say what changed.</p>
+            <span class="source-name">Source: general advice</span>
+          </div>
+        </div>
+      </article>
     </div>
-    <form class="card" id="auth-form">
-      <h3 id="auth-title">Sign in</h3>
-      <label for="email">Email</label>
-      <input type="email" id="email" autocomplete="email" required>
-      <label for="password">Password</label>
-      <input type="password" id="password" autocomplete="current-password" minlength="6" required>
-      <button type="submit" id="auth-submit">Sign in</button>
-      <button type="button" class="link-button" id="auth-toggle">New here? Create an account</button>
-      <p class="msg" id="auth-msg" role="status"></p>
-    </form>
   </main>
 
-  <!-- SIGNED IN: the three sections from DESIGN.md go here. -->
-  <main class="wrap" id="signed-in" hidden>
+  <!-- SIGNED IN: the coach on the left, the meeting and the briefs on the right. -->
+  <main class="wrap app" id="signed-in" hidden>
 
     <!-- 1. YOUR COACH: the advice the briefs are built from. -->
     <section id="coach">
       <h2>Your coach</h2>
       <p class="hint">Add advice you trust. Paste a link, or paste the text itself.</p>
 
-      <form class="card" id="link-form">
+      <form id="link-form">
         <label for="link-url">Link to an article, a YouTube video or an Instagram post</label>
-        <input type="url" id="link-url" placeholder="https://" autocomplete="off">
-        <button type="submit" id="link-button">Add</button>
+        <div class="row">
+          <input type="url" id="link-url" placeholder="https://" autocomplete="off">
+          <button type="submit" id="link-button">Add</button>
+        </div>
         <p class="msg" id="link-msg" role="status"></p>
       </form>
 
-      <form class="card" id="text-form">
-        <label for="text-title">Or paste text: a title</label>
-        <input type="text" id="text-title" autocomplete="off">
-        <label for="text-body">The text</label>
-        <textarea id="text-body"></textarea>
-        <button type="submit" id="text-button">Save text</button>
-        <p class="msg" id="text-msg" role="status"></p>
-      </form>
+      <details class="fold">
+        <summary>Paste text instead</summary>
+        <form id="text-form">
+          <label for="text-title">A title</label>
+          <input type="text" id="text-title" autocomplete="off">
+          <label for="text-body">The text</label>
+          <textarea id="text-body"></textarea>
+          <button type="submit" id="text-button">Save text</button>
+          <p class="msg" id="text-msg" role="status"></p>
+        </form>
+      </details>
 
-      <div class="card" id="source-list"></div>
+      <div id="source-list"></div>
       <p class="msg" id="source-msg" role="status"></p>
     </section>
 
-    <!-- 2. NEW MEETING: a transcript goes in, a brief comes out. -->
-    <section id="meeting">
-      <h2>New meeting</h2>
-      <p class="hint">A brief works better with a few sources in your coach.</p>
+    <div class="main-col">
+      <!-- 2. NEW MEETING: a transcript goes in, a brief comes out. -->
+      <section id="meeting">
+        <h2>New meeting</h2>
+        <p class="hint">A brief works better with a few sources in your coach.</p>
 
-      <form class="card" id="meeting-form">
-        <label for="meeting-file">Upload a transcript (.txt, .vtt or .md, up to 1 MB)</label>
-        <input type="file" id="meeting-file" accept=".txt,.vtt,.md">
-        <label for="meeting-text">Or paste it here. A chosen file is used first.</label>
-        <textarea id="meeting-text"></textarea>
-        <button type="submit" id="meeting-button">Write my brief</button>
-        <p class="msg" id="meeting-msg" role="status"></p>
-        <button type="button" id="retry-button" hidden>Retry</button>
-      </form>
-    </section>
+        <form class="card composer" id="meeting-form">
+          <label for="meeting-text">Paste your transcript</label>
+          <textarea id="meeting-text"></textarea>
+          <div class="row spread">
+            <div>
+              <label for="meeting-file">Or upload a file (.txt, .vtt or .md, up to 1 MB). A chosen file is used first.</label>
+              <input type="file" id="meeting-file" accept=".txt,.vtt,.md">
+            </div>
+            <button type="submit" id="meeting-button">Write my brief</button>
+          </div>
+          <p class="msg" id="meeting-msg" role="status"></p>
+          <button type="button" id="retry-button" hidden>Retry</button>
+        </form>
+      </section>
 
-    <!-- 3. BRIEFS: newest first. -->
-    <section id="briefs">
-      <h2>Briefs</h2>
-      <div id="brief-list"></div>
-      <p class="msg" id="brief-msg" role="status"></p>
-    </section>
-    <div class="footer-space"></div>
+      <!-- 3. BRIEFS: newest first. -->
+      <section id="briefs">
+        <h2>Briefs</h2>
+        <div id="brief-list"></div>
+        <p class="msg" id="brief-msg" role="status"></p>
+      </section>
+    </div>
   </main>
 
   <!-- supabase-js, pinned to one exact version. -->
