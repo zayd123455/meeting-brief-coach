@@ -17,7 +17,6 @@ const briefMsg = document.getElementById("brief-msg");
 const briefPage = document.getElementById("brief-page");
 const samplePick = document.getElementById("sample-pick");
 
-const MSG_BRIEF_ERROR = "Could not write the brief right now. Your transcript is kept, try again.";
 let kept = null;            // { transcript, origin, title } of the brief being written
 let briefsById = null;      // every loaded brief, by id; null until the first load
 let sampleTitle = null;     // "Sample: …" while a sample transcript is in the box
@@ -77,6 +76,7 @@ async function writeBrief() {
   briefList.prepend(waiting);
 
   let newId = null;
+  let failure = null;         // what went wrong, for explainFailure() in auth.js
   try {
     // The person's own sources go first, then the switched-on starters.
     const found = await db.from("sources").select("title, text").order("created_at", { ascending: false });
@@ -89,7 +89,7 @@ async function writeBrief() {
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
       body: JSON.stringify({ transcript: kept.transcript, sources: allSources })
     });
-    if (!response.ok) throw new Error("brief failed");
+    if (!response.ok) throw await apiError(response);
     const result = await response.json();
 
     // Keep the cut-off flags inside the saved brief, so a later load can show
@@ -100,10 +100,11 @@ async function writeBrief() {
       transcript: kept.transcript,
       brief: { ...result.brief, cut_off: result.cut_off, transcript_cut: result.transcript_cut }
     }).select("id").single();
-    if (saved.error) throw saved.error;
+    if (saved.error) throw Object.assign(saved.error, { stage: "save" });
     newId = saved.data.id;
   } catch (err) {
     newId = null;
+    failure = err;
   }
 
   waiting.remove();
@@ -118,7 +119,8 @@ async function writeBrief() {
     await loadBriefs();
     location.hash = "#brief/" + newId;      // straight to the new brief's page
   } else {
-    setMsg(meetingMsg, MSG_BRIEF_ERROR, "error");
+    const [headline, detail] = explainFailure(failure, "brief", "Your transcript is kept.");
+    showError(meetingMsg, headline, detail);
     retryButton.hidden = false;
   }
 }

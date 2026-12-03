@@ -15,7 +15,6 @@ const prepListMsg = document.getElementById("prep-list-msg");
 
 // The exact wording from PRD.md.
 const MSG_PREP_INVALID = "Tell us a bit more about the meeting first.";
-const MSG_PREP_ERROR = "Could not write your prep notes right now. What you typed is kept, try again.";
 const MIN_ABOUT = 20;   // characters needed before we send anything
 let keptAbout = null;   // the text being turned into notes
 
@@ -76,6 +75,7 @@ async function writePrep() {
   prepList.prepend(waiting);
 
   let ok = false;
+  let failure = null;         // what went wrong, for explainFailure() in auth.js
   try {
     // Own sources first, then the switched-on starters.
     const found = await db.from("sources").select("title, text").order("created_at", { ascending: false });
@@ -89,17 +89,18 @@ async function writePrep() {
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
       body: JSON.stringify({ about: keptAbout, sources, past })
     });
-    if (!response.ok) throw new Error("prep failed");
+    if (!response.ok) throw await apiError(response);
     const result = await response.json();
 
     const saved = await db.from("preps").insert({
       about: keptAbout,
       notes: { ...result.notes, cut_off: result.cut_off }
     });
-    if (saved.error) throw saved.error;
+    if (saved.error) throw Object.assign(saved.error, { stage: "save" });
     ok = true;
   } catch (err) {
     ok = false;
+    failure = err;
   }
 
   waiting.remove();
@@ -112,7 +113,8 @@ async function writePrep() {
     setMsg(prepMsg, "", "");
     await loadPreps();
   } else {
-    setMsg(prepMsg, MSG_PREP_ERROR, "error");
+    const [headline, detail] = explainFailure(failure, "prep notes", "What you typed is kept.");
+    showError(prepMsg, headline, detail);
     prepRetry.hidden = false;
   }
 }

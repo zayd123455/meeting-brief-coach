@@ -20,6 +20,41 @@ function setMsg(el, text, kind) {
   el.className = "msg " + (kind || "");
 }
 
+// ---- Errors that say what went wrong (PRD decision 22) ----
+
+// Show an error box under a box: a short bold headline, then one line saying
+// what to do.
+function showError(el, headline, detail) {
+  const head = document.createElement("strong");
+  head.textContent = headline;
+  const rest = document.createElement("span");
+  rest.textContent = detail;
+  el.replaceChildren(head, rest);
+  el.className = "msg error";
+}
+
+// A failed /api answer as an Error that remembers its HTTP status and our
+// error code (for example 502 and "model_busy").
+async function apiError(response) {
+  let code = "";
+  try { code = (await response.json()).error || ""; } catch (err) { /* no body */ }
+  return Object.assign(new Error(code || "failed"), { status: response.status, code });
+}
+
+// What went wrong, in words: [headline, what to do]. `what` is "brief" or
+// "prep notes"; `kept` says what the page has kept for Retry.
+function explainFailure(err, what, kept) {
+  const e = err || {};
+  const offline = !navigator.onLine || e instanceof TypeError || /failed to fetch/i.test(e.message || "");
+  if (offline) return ["You're offline.", "Check your connection, then press Retry. " + kept];
+  if (e.status === 401) return ["You've been signed out.", "Sign in again, then press Retry. " + kept];
+  if (e.code === "model_busy") return ["The AI is busy right now.", "Wait a few seconds, then press Retry. " + kept];
+  if (e.code === "model_no_credit") return ["The AI key has run out of credit.", "No " + what + " can be written until it is topped up, so Retry will not help yet. " + kept];
+  if (e.code === "model_error") return ["The AI's answer was unusable.", "This happens now and then: press Retry. " + kept];
+  if (e.stage === "save") return ["Your " + what + " could not be saved.", "Press Retry to write and save it again. " + kept];
+  return ["Could not write your " + what + " right now.", "Press Retry. " + kept];
+}
+
 // The access token of the signed-in person, or null.
 async function getToken() {
   try {

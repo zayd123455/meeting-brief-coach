@@ -226,6 +226,15 @@ input[type="file"]::file-selector-button {
 .msg { margin-top: 10px; font-size: 15px; }
 .msg:empty { margin: 0; }
 .msg.error { color: var(--fix); }
+/* The error box (DESIGN.md, 3 December): a bold headline and one line saying
+   what to do, on a light --fix tint with a --fix edge. */
+.msg.error:has(strong) {
+  color: var(--ink); background: color-mix(in srgb, var(--fix) 7%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--fix) 25%, var(--surface)); border-left: 3px solid var(--fix);
+  border-radius: 8px; padding: 12px 14px; font-size: 14.5px; line-height: 1.45;
+}
+.msg.error strong { display: block; color: var(--fix); font-size: 15.5px; margin-bottom: 2px; }
+.composer > .msg.error:has(strong) { margin: 0 20px 12px 72px; }
 .msg.status { color: var(--muted); }
 
 /* While a form is working (its button is disabled), a thin bar moves along

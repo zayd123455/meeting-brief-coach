@@ -132,6 +132,15 @@ function fail(status, code) {
   return Response.json({ error: code }, { status });
 }
 
+// Why the model call failed, from OpenRouter's status code, so the page can
+// say it in words: 429 busy, 402 out of credit, anything else model_error.
+// prep.js uses this too.
+export function modelFailure(status) {
+  if (status === 429) return "model_busy";
+  if (status === 402) return "model_no_credit";
+  return "model_error";
+}
+
 // ---- The function ----
 
 export default {
@@ -176,7 +185,7 @@ export default {
           input: [{ role: "user", content: material }]
         })
       });
-      if (!response.ok) return fail(502, "model_error");
+      if (!response.ok) return fail(502, modelFailure(response.status));
 
       const data = await response.json();
       const cutOff = data.status === "incomplete";

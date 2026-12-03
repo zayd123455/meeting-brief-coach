@@ -12,7 +12,7 @@
 
 import { requireUser, unauthorized } from "./_auth.js";
 // The helpers we share with brief.js, so they are written once.
-import { parseModelJson, replyText, trimSources } from "./brief.js";
+import { parseModelJson, replyText, trimSources, modelFailure } from "./brief.js";
 
 // ALL the instructions for the model live here, in one place.
 const PREP_INSTRUCTIONS = `You are a coach preparing one person for a sales call or an interview that they describe. You are given their description of the meeting, some advice they trust (their "sources"), and some points their past briefs told them to fix ("past points").
@@ -163,7 +163,7 @@ export default {
           input: [{ role: "user", content: material }]
         })
       });
-      if (!response.ok) return fail(502, "model_error");
+      if (!response.ok) return fail(502, modelFailure(response.status));
 
       const data = await response.json();
       const cutOff = data.status === "incomplete";

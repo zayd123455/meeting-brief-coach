@@ -120,11 +120,13 @@ async function readLink(url) {
     else if (code === "key_refused") setMsg(linkMsg, "The video service refused this site's key. Video links will not work until it is fixed. Paste the text instead.", "error");
     else if (code === "limit") setMsg(linkMsg, "The video service has reached its limit for now. Paste the text instead.", "error");
     else if (code === "no_words") setMsg(linkMsg, "Could not get any words from that video or post. It may be private or have no speech.", "error");
-    else if (code === "unauthorized") setMsg(linkMsg, "Please sign in again.", "error");
+    else if (code === "unauthorized") showError(linkMsg, "You've been signed out.", "Sign in again, then add the link.");
     else setMsg(linkMsg, MSG_LINK_ERROR, "error");
     return null;
   } catch (err) {
-    setMsg(linkMsg, MSG_LINK_ERROR, "error");
+    // fetch itself failed: almost always no connection.
+    if (!navigator.onLine || err instanceof TypeError) showError(linkMsg, "You're offline.", "Check your connection, then add the link again.");
+    else setMsg(linkMsg, MSG_LINK_ERROR, "error");
     return null;
   }
 }
