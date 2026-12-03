@@ -19,15 +19,19 @@ const MSG_PREP_ERROR = "Could not write your prep notes right now. What you type
 const MIN_ABOUT = 20;   // characters needed before we send anything
 let keptAbout = null;   // the text being turned into notes
 
-// The "to fix" notes of the person's 3 most recent briefs. They go to the
-// model so it can remind the person of their own mistakes.
+// The "to fix" notes of the person's 10 most recent briefs, each with the
+// kind of meeting it came from. They go to the model so it can remind the
+// person of their own mistakes; api/prep.js keeps only the ones from the same
+// kind of meeting as the one being prepped.
 async function recentToFix() {
   const { data, error } = await db.from("briefs")
-    .select("brief").order("created_at", { ascending: false }).limit(3);
+    .select("brief").order("created_at", { ascending: false }).limit(10);
   if (error) throw error;
   const past = [];
   for (const row of data) {
-    for (const point of row.brief.to_fix || []) past.push(point.note);
+    for (const point of row.brief.to_fix || []) {
+      past.push({ type: row.brief.meeting_type, note: point.note });
+    }
   }
   return past;
 }
