@@ -98,6 +98,7 @@ pushed everything else down.
 | Sample, then my own | Pick a sample, then paste or type my own text over it | The brief is titled "Pasted transcript", not after the sample |
 | Source links | Open a brief whose points name a starter source and one of my article links | Each of those titles after "From:" is a link; clicking it opens the article or video in a new tab |
 | Source with no link | Open a brief that names a pasted-text source, or "General advice" | Plain text, not a link |
+| Prep keeps to the kind of meeting | With sales-call briefs as my most recent ones, ask Prep about an interview | No reminder or to-do about budget, scoping or closing a sale. "Watch for" only has points from past interviews, or is empty |
 | Sample meeting | On Prep, pick "Sales call: second call with a gym owner" from Use a sample meeting | The description fills the box and "Sample loaded. Press Write my prep notes." shows under it |
 
 ## What version 1 does
@@ -119,6 +120,11 @@ pushed everything else down.
 - A quote in a brief must be words that are really in the transcript. My code
   checks every quote against the transcript and marks any that it cannot find.
 - A source named in a brief must be one of my sources. My code checks the name.
+- Prep only reminds me of past mistakes from the same kind of meeting. Each
+  past point is sent with its meeting type; the model must say what kind of
+  meeting the next one is and which past point each reminder came from, and
+  my code drops any reminder built from a different kind of meeting. Added 3
+  December, after prep notes for an interview told me a sales-call lesson.
 - No key in the repo or in the page. The page calls my own functions on
   Vercel, and those hold the keys.
 - Every table has Row Level Security: a person sees only their own rows.
