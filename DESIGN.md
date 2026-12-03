@@ -210,6 +210,10 @@ pass replaces the fifth pass where they disagree.
   the ten samples grouped as Sales calls, Interviews and Other. It looks like
   a quiet button (white, `--line` border, 8px radius). On a phone it goes under
   the title, full width.
+- **Source links (3 December):** in "From: <title>", the title is a link: same
+  italic and `--muted`, underlined in `--line`, the underline turning
+  `--ink` on hover. It opens in a new tab. Pasted text and "General advice"
+  stay plain.
 - Kept from the fifth pass: the ruled pad, the stamp, the drawn tick and arrow,
   "From:" lines, no mono capitals, starters grouped, Coach sections on sheets.
 
