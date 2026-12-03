@@ -81,6 +81,7 @@ pushed everything else down.
 | 17 | What is the Briefs tab then? | The input box and the folding sheets | **Changed.** A short New brief box, then my briefs as cards: type, date, title, how many went well and to fix, and the first thing to fix | The list is for finding a brief; the page is for reading it |
 | 18 | What happens after I write a brief? | It appears at the top of the list | **Changed.** I am taken straight to its page | The brief is what I came for |
 | 20 | Can I open the advice a point came from? | Show the source's title only | **Changed.** The title in "From:" is a link to the article or video, opening in a new tab. Pasted text, and a source I have since removed, stay plain text | Checking the advice is the point of naming it. One click, not a search |
+| 21 | Demoing Prep | Type a meeting description live | **Changed.** A "Use a sample meeting" dropdown on the Prep box, like the transcripts: four made-up next meetings (two sales calls, two interviews) that fill the box | Typing a paragraph in front of the class wastes the demo |
 | 19 | Demoing on the classroom computer | Keep the separate Sample transcripts page | **Changed.** A "Use a sample transcript" dropdown on the New brief box itself. Picking one puts it in the box (and on the clipboard), and the brief is titled after the sample | On a shared computer I should not have to open another page, copy and paste. One pick, one click |
 
 ### New states and their tests (third round)
@@ -97,6 +98,7 @@ pushed everything else down.
 | Sample, then my own | Pick a sample, then paste or type my own text over it | The brief is titled "Pasted transcript", not after the sample |
 | Source links | Open a brief whose points name a starter source and one of my article links | Each of those titles after "From:" is a link; clicking it opens the article or video in a new tab |
 | Source with no link | Open a brief that names a pasted-text source, or "General advice" | Plain text, not a link |
+| Sample meeting | On Prep, pick "Sales call: second call with a gym owner" from Use a sample meeting | The description fills the box and "Sample loaded. Press Write my prep notes." shows under it |
 
 ## What version 1 does
 
@@ -152,6 +154,8 @@ Ideas that came up and are not in version 1:
 Recorded here with the date when something moves between version 1 and the
 Later list.
 
+- 3 Dec: source titles in a brief link to the source (decision 20), and Prep
+  gets four sample meetings (decision 21).
 - 3 Dec: the sample transcripts move onto the New brief box as a dropdown
   (decision 19). The demo/ page stays for anyone with the link.
 - 2 Dec (evening): a page per brief and brief cards in the Briefs tab

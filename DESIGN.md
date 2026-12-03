@@ -210,6 +210,9 @@ pass replaces the fifth pass where they disagree.
   the ten samples grouped as Sales calls, Interviews and Other. It looks like
   a quiet button (white, `--line` border, 8px radius). On a phone it goes under
   the title, full width.
+- **Sample meetings (3 December):** the Prep pad gets the same top line as
+  New brief: its title on the left, "Use a sample meeting" on the right, the
+  same quiet select.
 - **Source links (3 December):** in "From: <title>", the title is a link: same
   italic and `--muted`, underlined in `--line`, the underline turning
   `--ink` on hover. It opens in a new tab. Pasted text and "General advice"
