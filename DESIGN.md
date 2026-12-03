@@ -205,6 +205,11 @@ pass replaces the fifth pass where they disagree.
   opens. It is the one moment of motion.
 - **Print** prints the brief page alone, on white, with the three groups one
   after another.
+- **Sample transcripts (3 December):** the pad's top line holds its title on
+  the left and a small select on the right, "Use a sample transcript", with
+  the ten samples grouped as Sales calls, Interviews and Other. It looks like
+  a quiet button (white, `--line` border, 8px radius). On a phone it goes under
+  the title, full width.
 - Kept from the fifth pass: the ruled pad, the stamp, the drawn tick and arrow,
   "From:" lines, no mono capitals, starters grouped, Coach sections on sheets.
 

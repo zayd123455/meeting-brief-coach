@@ -80,6 +80,7 @@ pushed everything else down.
 | 16 | How do I read a brief? | Keep each brief as a folding sheet in the list | **Changed.** Every brief gets its own page, laid out to fit on one screen: To fix, Went well and Next steps side by side | I want to see the whole result at a glance, not scroll a sheet |
 | 17 | What is the Briefs tab then? | The input box and the folding sheets | **Changed.** A short New brief box, then my briefs as cards: type, date, title, how many went well and to fix, and the first thing to fix | The list is for finding a brief; the page is for reading it |
 | 18 | What happens after I write a brief? | It appears at the top of the list | **Changed.** I am taken straight to its page | The brief is what I came for |
+| 19 | Demoing on the classroom computer | Keep the separate Sample transcripts page | **Changed.** A "Use a sample transcript" dropdown on the New brief box itself. Picking one puts it in the box (and on the clipboard), and the brief is titled after the sample | On a shared computer I should not have to open another page, copy and paste. One pick, one click |
 
 ### New states and their tests (third round)
 
@@ -91,6 +92,8 @@ pushed everything else down.
 | Brief page, not found | Change the id in the address to one that does not exist | "That brief was not found." with a link back to All briefs |
 | After writing | Write a brief from a sample transcript | When it is saved, the page switches to the new brief's page |
 | Brief page, phone | Open a brief at 380px wide | The three groups stack: To fix, Went well, Next steps. No sideways scrolling |
+| Sample transcript | Pick "Sales call: never asks about budget" from Use a sample transcript | The transcript appears in the box and "Sample loaded. Press Write my brief." shows under it. The brief made from it is titled "Sample: Sales call, never asks about budget" |
+| Sample, then my own | Pick a sample, then paste or type my own text over it | The brief is titled "Pasted transcript", not after the sample |
 
 ## What version 1 does
 
@@ -146,6 +149,8 @@ Ideas that came up and are not in version 1:
 Recorded here with the date when something moves between version 1 and the
 Later list.
 
+- 3 Dec: the sample transcripts move onto the New brief box as a dropdown
+  (decision 19). The demo/ page stays for anyone with the link.
 - 2 Dec (evening): a page per brief and brief cards in the Briefs tab
   (decisions 16 to 18). The folding sheets in the list are gone; Prep keeps
   its sheets.
