@@ -146,9 +146,38 @@ function add(parent, tag, className, text) {
   return el;
 }
 
-// "From: <title>" for one of my sources, or "General advice".
-function fromLine(source) {
-  return source === "general advice" ? "General advice" : "From: " + source;
+// The link for a source title: one of my own link sources (sources.js), or a
+// starter. Only http and https links are used; anything else gives null.
+function linkFor(title) {
+  const own = sourceLinks && sourceLinks.get(title);
+  const starter = STARTERS.find((s) => s.title === title);
+  try {
+    const url = new URL(own || (starter && starter.url));
+    return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
+  } catch (err) {
+    return null;                       // no link (pasted text, or a removed source)
+  }
+}
+
+// "From: <title>" under a point, the title a link (new tab) when the source
+// has one; or "General advice". prep.js uses this too.
+function addFrom(parent, source) {
+  const line = add(parent, "span", "source-name", "");
+  if (source === "general advice") {
+    line.textContent = "General advice";
+    return line;
+  }
+  line.append("From: ");
+  const url = linkFor(source);
+  if (url) {
+    const link = add(line, "a", "", source);
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener";
+  } else {
+    line.append(source);
+  }
+  return line;
 }
 
 function dateOf(row) {
@@ -220,7 +249,7 @@ function drawPoint(parent, point, kind, n) {
   if (!point.found) add(said, "span", "not-found", "not found in your transcript");
   const margin = add(box, "div", "margin", "");
   add(margin, "p", "note", point.note);
-  add(margin, "span", "source-name", fromLine(point.source));
+  addFrom(margin, point.source);
   parent.append(box);
 }
 
@@ -263,11 +292,11 @@ function drawBriefPage(row) {
 }
 
 // If the address is #brief/<id>, draw that brief. Called on every address
-// change and after the briefs load (a reload on a brief page lands here
-// before the briefs are loaded, so it waits for loadBriefs).
+// change, and once the briefs and the source links have both loaded (a
+// reload on a brief page lands here before they have, so it waits for them).
 function showBriefPage() {
   const hash = location.hash.slice(1);
-  if (!hash.startsWith("brief/") || briefsById === null) return;
+  if (!hash.startsWith("brief/") || briefsById === null || sourceLinks === null) return;
   const row = briefsById.get(hash.slice("brief/".length));
   if (row) {
     drawBriefPage(row);
@@ -281,6 +310,7 @@ function showBriefPage() {
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", showBriefPage);
+document.addEventListener("sourcesloaded", showBriefPage);
 
 // ---- Printing ----
 // The brief page's Print button prints that page alone (the print rules in

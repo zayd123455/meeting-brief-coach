@@ -19,6 +19,35 @@ const MSG_PREP_ERROR = "Could not write your prep notes right now. What you type
 const MIN_ABOUT = 20;   // characters needed before we send anything
 let keptAbout = null;   // the text being turned into notes
 
+// ---- Sample meetings ----
+// Four made-up next meetings (no real people or companies), for trying Prep
+// or demoing it without typing. Picking one fills the box and copies it.
+const PREP_SAMPLES = [
+  { label: "Sales call: second call with a gym owner",
+    text: "Thursday at 2pm, a second call with Dan, who owns a small gym. Last time he liked the idea of a new booking page, but I never asked about his budget and we ended without a next step. This time I want to agree on a price range and book a meeting with him and his business partner." },
+  { label: "Sales call: cold call to a bakery",
+    text: "Tomorrow morning I am cold calling the owner of a local bakery to offer social media management. I have never spoken to her. The last time I made a cold call I apologised for calling and rambled, so I want a short opener and one good question." },
+  { label: "Interview: consulting first round",
+    text: "Friday, a 30-minute first-round interview for a summer consulting internship: one behavioural question and one short case. My answers tend to run long without a clear result, and I am not sure how to structure a market-sizing case out loud." },
+  { label: "Interview: marketing internship",
+    text: "Monday at 10am, a video interview with the marketing manager of an outdoor gear company for a marketing intern role. I want to talk about growing my club's Instagram, and I always freeze when asked about my biggest weakness and my salary expectations." }
+];
+const prepSample = document.getElementById("prep-sample");
+PREP_SAMPLES.forEach((sample, i) => {
+  const option = document.createElement("option");
+  option.value = String(i);
+  option.textContent = sample.label;
+  prepSample.append(option);
+});
+prepSample.addEventListener("change", async () => {
+  const sample = PREP_SAMPLES[Number(prepSample.value)];
+  prepSample.value = "";                        // back to "Use a sample meeting…"
+  if (!sample) return;
+  prepBox.value = sample.text;
+  setMsg(prepMsg, "Sample loaded. Press Write my prep notes.", "status");
+  try { await navigator.clipboard.writeText(sample.text); } catch (err) { /* the box has it */ }
+});
+
 // The "to fix" notes of the person's 10 most recent briefs, each with the
 // kind of meeting it came from. They go to the model so it can remind the
 // person of their own mistakes; api/prep.js keeps only the ones from the same
@@ -124,7 +153,7 @@ function drawPrep(row) {
   notes.to_do.forEach((item) => {
     const box = add(card, "div", "prep-item", "");
     add(box, "p", "note", item.point);
-    add(box, "span", "source-name", fromLine(item.source));
+    addFrom(box, item.source);
   });
 
   add(card, "h4", "", "Questions to ask");
@@ -163,7 +192,8 @@ async function loadPreps() {
   }
 }
 
-document.addEventListener("signedin", loadPreps);
+// Drawn once the source links are ready, so "From:" titles are links.
+document.addEventListener("sourcesloaded", loadPreps);
 document.addEventListener("signedout", () => {
   prepList.replaceChildren();
   keptAbout = null;

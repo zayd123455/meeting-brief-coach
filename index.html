@@ -154,7 +154,12 @@
       <p class="hint">Before a call, tell us what is coming. The notes use your sources and the points your past briefs said to fix.</p>
 
       <form class="card composer" id="prep-form">
-        <label for="prep-text">Tell us about your next meeting</label>
+        <div class="pad-head">
+          <label for="prep-text">Tell us about your next meeting</label>
+          <select id="prep-sample" aria-label="Use a sample meeting">
+            <option value="">Use a sample meeting…</option>
+          </select>
+        </div>
         <textarea id="prep-text" placeholder="For example: Tuesday at 2pm, a first sales call with the owner of a small gym. They asked for a quote on a new website. I want to find out their budget before I talk about price."></textarea>
         <div class="row spread">
           <span></span>

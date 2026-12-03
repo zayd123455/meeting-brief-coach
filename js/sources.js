@@ -57,16 +57,24 @@ function drawSources(rows) {
 }
 
 // Load the signed-in person's sources, newest first.
+// Title -> link, for my own sources that came from a link (pasted text has
+// none). Briefs and prep notes use it to link "From: <title>". null until the
+// first load; the "sourcesloaded" event says it is ready.
+let sourceLinks = null;
+
 async function loadSources() {
   try {
     const { data, error } = await db.from("sources")
-      .select("id, type, title").order("created_at", { ascending: false });
+      .select("id, type, title, url").order("created_at", { ascending: false });
     if (error) throw error;
     setMsg(sourceMsg, "", "");
+    sourceLinks = new Map(data.filter((row) => row.url).map((row) => [row.title, row.url]));
     drawSources(data);
   } catch (err) {
+    sourceLinks = new Map();
     setMsg(sourceMsg, "Could not load your sources. Reload the page to try again.", "error");
   }
+  document.dispatchEvent(new Event("sourcesloaded"));
 }
 
 async function removeSource(id, button) {
@@ -178,7 +186,7 @@ textForm.addEventListener("submit", async (event) => {
 });
 
 document.addEventListener("signedin", loadSources);
-document.addEventListener("signedout", () => sourceList.replaceChildren());
+document.addEventListener("signedout", () => { sourceList.replaceChildren(); sourceLinks = null; });
 
 
 // ---- Starter sources and their switches ----
