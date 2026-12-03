@@ -91,10 +91,33 @@
     <section class="tab" id="tab-briefs">
       <section id="meeting">
         <h2>New brief</h2>
-        <p class="hint">A brief works better with a few sources in your coach. No transcript handy? <a href="demo/">Try a sample transcript</a>.</p>
+        <p class="hint">A brief works better with a few sources in your coach. No transcript handy? Pick one from Use a sample transcript.</p>
 
         <form class="card composer" id="meeting-form">
-          <label for="meeting-text">Paste your transcript</label>
+          <!-- The pad's top line: its title, and the ten sample transcripts
+               from demo/ (made-up meetings) to fill the box with one pick. -->
+          <div class="pad-head">
+            <label for="meeting-text">Paste your transcript</label>
+            <select id="sample-pick" aria-label="Use a sample transcript">
+              <option value="">Use a sample transcript…</option>
+              <optgroup label="Sales calls">
+                <option value="01-sales-call-never-asks-budget.txt">Sales call: never asks about budget</option>
+                <option value="02-sales-call-talks-too-much.txt">Sales call: talks too much</option>
+                <option value="03-sales-call-price-objection.txt">Sales call: drops the price too fast</option>
+                <option value="04-cold-call-weak-opener.txt">Cold call: weak opener</option>
+                <option value="05-sales-call-strong-close.txt">Sales call: strong close</option>
+              </optgroup>
+              <optgroup label="Interviews">
+                <option value="06-interview-rambling-star.txt">Interview: rambling answers</option>
+                <option value="07-interview-tell-me-about-yourself.txt">Interview: tell me about yourself</option>
+                <option value="08-interview-weakness-and-salary.txt">Interview: weakness and salary</option>
+                <option value="09-interview-no-questions.txt">Interview: no questions at the end</option>
+              </optgroup>
+              <optgroup label="Other">
+                <option value="10-group-project-meeting.txt">Other: group project meeting</option>
+              </optgroup>
+            </select>
+          </div>
           <textarea id="meeting-text" placeholder="Paste the transcript of a sales call or an interview here."></textarea>
           <div class="row spread">
             <div>

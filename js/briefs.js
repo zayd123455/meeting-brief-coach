@@ -15,10 +15,12 @@ const meetingMsg = document.getElementById("meeting-msg");
 const briefList = document.getElementById("brief-list");
 const briefMsg = document.getElementById("brief-msg");
 const briefPage = document.getElementById("brief-page");
+const samplePick = document.getElementById("sample-pick");
 
 const MSG_BRIEF_ERROR = "Could not write the brief right now. Your transcript is kept, try again.";
 let kept = null;            // { transcript, origin, title } of the brief being written
 let briefsById = null;      // every loaded brief, by id; null until the first load
+let sampleTitle = null;     // "Sample: …" while a sample transcript is in the box
 
 // ---- Reading the transcript the person gave us ----
 
@@ -59,7 +61,7 @@ async function readTranscript() {
     setMsg(meetingMsg, "That text is over 1 MB. Use a smaller transcript.", "error");
     return null;
   }
-  return { transcript: pasted, origin: "paste", title: "Pasted transcript" };
+  return { transcript: pasted, origin: "paste", title: sampleTitle || "Pasted transcript" };
 }
 
 // ---- Asking for the brief ----
@@ -110,6 +112,7 @@ async function writeBrief() {
   meetingButton.textContent = "Write my brief";
   if (newId) {
     kept = null;
+    sampleTitle = null;
     meetingForm.reset();
     setMsg(meetingMsg, "", "");
     await loadBriefs();
@@ -323,25 +326,51 @@ document.addEventListener("signedout", () => {
   briefPage.replaceChildren();
   briefsById = null;
   kept = null;
+  sampleTitle = null;
   retryButton.hidden = true;
   setMsg(meetingMsg, "", "");
 });
 
 // ---- Sample transcripts (the demo/ folder) ----
-// The page demo/index.html links here with ?demo=<file name>. We fetch that
-// file from our own demo/ folder and put it in the box, ready to send.
-// Only plain file names ending in .txt are accepted, so the link can never
-// make the page fetch anything else.
-async function loadDemo() {
-  const name = new URLSearchParams(location.search).get("demo");
-  if (!name || !/^[a-z0-9-]+\.txt$/.test(name)) return;
+// Ten made-up meetings, for trying the app (or demoing it) without a real
+// recording. Picking one in "Use a sample transcript" fetches that file from
+// our own demo/ folder, puts it in the box and on the clipboard, and names
+// the brief after it. Only plain file names ending in .txt are accepted, so
+// nothing else can ever be fetched this way.
+
+async function loadSample(name) {
+  if (!/^[a-z0-9-]+\.txt$/.test(name)) return;
+  // The sample's name from the list, e.g. "Sales call: never asks about budget".
+  const option = [...samplePick.options].find((o) => o.value === name);
+  const label = option ? option.textContent : name;
   try {
     const response = await fetch("demo/" + name);
     if (!response.ok) throw new Error("no such sample");
-    document.getElementById("meeting-text").value = await response.text();
-    setMsg(meetingMsg, "Sample transcript loaded. Press Write my brief.", "status");
+    const text = await response.text();
+    pasteBox.value = text;
+    fileInput.value = "";                       // a chosen file would win over the box
+    sampleTitle = "Sample: " + label.replace(": ", ", ");
+    setMsg(meetingMsg, "Sample loaded. Press Write my brief.", "status");
+    pasteBox.scrollTop = 0;
+    // Also on the clipboard, in case it is wanted somewhere else. If the
+    // browser says no, the box already has it, so nothing to report.
+    try { await navigator.clipboard.writeText(text); } catch (err) { /* fine */ }
   } catch (err) {
     setMsg(meetingMsg, "Could not load that sample transcript.", "error");
   }
 }
-document.addEventListener("signedin", loadDemo);
+
+samplePick.addEventListener("change", async () => {
+  const name = samplePick.value;
+  samplePick.value = "";                        // back to "Use a sample transcript…"
+  if (name) await loadSample(name);
+});
+
+// Typing or pasting over a sample makes it the person's own transcript again.
+pasteBox.addEventListener("input", () => { sampleTitle = null; });
+
+// The page demo/index.html links here with ?demo=<file name>.
+document.addEventListener("signedin", () => {
+  const name = new URLSearchParams(location.search).get("demo");
+  if (name) loadSample(name);
+});
