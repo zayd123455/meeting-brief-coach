@@ -210,6 +210,11 @@ pass replaces the fifth pass where they disagree.
   the ten samples grouped as Sales calls, Interviews and Other. It looks like
   a quiet button (white, `--line` border, 8px radius). On a phone it goes under
   the title, full width.
+- **Error box (3 December):** a failure under a box is no longer plain red
+  text. It is a box with a 3px `--fix` left edge on a light `--fix` tint
+  (`--fix` mixed 7% into `--surface`), a bold headline ("You're offline.") and
+  one line in `--ink` saying what to do. Retry sits right under it. Status
+  messages ("Writing your brief…") stay plain `--muted` text.
 - **Sample meetings (3 December):** the Prep pad gets the same top line as
   New brief: its title on the left, "Use a sample meeting" on the right, the
   same quiet select.

@@ -82,6 +82,7 @@ pushed everything else down.
 | 18 | What happens after I write a brief? | It appears at the top of the list | **Changed.** I am taken straight to its page | The brief is what I came for |
 | 20 | Can I open the advice a point came from? | Show the source's title only | **Changed.** The title in "From:" is a link to the article or video, opening in a new tab. Pasted text, and a source I have since removed, stay plain text | Checking the advice is the point of naming it. One click, not a search |
 | 21 | Demoing Prep | Type a meeting description live | **Changed.** A "Use a sample meeting" dropdown on the Prep box, like the transcripts: four made-up next meetings (two sales calls, two interviews) that fill the box | Typing a paragraph in front of the class wastes the demo |
+| 22 | When writing a brief or prep notes fails | One message for every failure | **Changed.** Say what went wrong: offline, signed out, the AI busy, the AI key out of credit, the AI's answer unusable, or written but not saved. Each as a short headline and one line saying what to do, in an error box, with Retry. The server says which (`model_busy`, `model_no_credit`, `model_error`) | "Something went wrong" tells me nothing. Offline means check my wifi; out of credit means Retry will not help |
 | 19 | Demoing on the classroom computer | Keep the separate Sample transcripts page | **Changed.** A "Use a sample transcript" dropdown on the New brief box itself. Picking one puts it in the box (and on the clipboard), and the brief is titled after the sample | On a shared computer I should not have to open another page, copy and paste. One pick, one click |
 
 ### New states and their tests (third round)
@@ -98,6 +99,9 @@ pushed everything else down.
 | Sample, then my own | Pick a sample, then paste or type my own text over it | The brief is titled "Pasted transcript", not after the sample |
 | Source links | Open a brief whose points name a starter source and one of my article links | Each of those titles after "From:" is a link; clicking it opens the article or video in a new tab |
 | Source with no link | Open a brief that names a pasted-text source, or "General advice" | Plain text, not a link |
+| Error, offline | Set DevTools Network to Offline, then Write my brief (or my prep notes) | An error box: "You're offline." and "Check your connection, then press Retry. Your transcript is kept." Set it back to No throttling, press Retry: the brief is written |
+| Error, AI unusable | (Tested with a fake reply) the brief function answers model_error | "The AI's answer was unusable." and "This happens now and then: press Retry. Your transcript is kept." |
+| Error, AI busy or out of credit | (Tested with a fake reply) the function answers model_busy, or model_no_credit | "The AI is busy right now." with Retry, or "The AI key has run out of credit." saying Retry will not help until the key is topped up |
 | Prep keeps to the kind of meeting | With sales-call briefs as my most recent ones, ask Prep about an interview | No reminder or to-do about budget, scoping or closing a sale. "Watch for" only has points from past interviews, or is empty |
 | Sample meeting | On Prep, pick "Sales call: second call with a gym owner" from Use a sample meeting | The description fills the box and "Sample loaded. Press Write my prep notes." shows under it |
 
