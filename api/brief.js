@@ -128,7 +128,9 @@ export function trimSources(sources) {
   return kept;
 }
 
-function fail(status, code) {
+// An error answer in the shape js/auth.js reads: { error: code }.
+// Shared with prep.js.
+export function fail(status, code) {
   return Response.json({ error: code }, { status });
 }
 

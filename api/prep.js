@@ -12,7 +12,7 @@
 
 import { requireUser, unauthorized } from "./_auth.js";
 // The helpers we share with brief.js, so they are written once.
-import { parseModelJson, replyText, trimSources, modelFailure } from "./brief.js";
+import { parseModelJson, replyText, trimSources, modelFailure, fail } from "./brief.js";
 
 // ALL the instructions for the model live here, in one place.
 const PREP_INSTRUCTIONS = `You are a coach preparing one person for a sales call or an interview that they describe. You are given their description of the meeting, some advice they trust (their "sources"), and some points their past briefs told them to fix ("past points").
@@ -108,10 +108,6 @@ export function pickPast(past) {
     out.push({ type, note });
   }
   return out;
-}
-
-function fail(status, code) {
-  return Response.json({ error: code }, { status });
 }
 
 // ---- The function ----

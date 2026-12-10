@@ -47,13 +47,16 @@ prepSample.addEventListener("change", async () => {
   try { await navigator.clipboard.writeText(sample.text); } catch (err) { /* the box has it */ }
 });
 
-// The "to fix" notes of the person's 10 most recent briefs, each with the
+// How many recent briefs Prep looks back through for past mistakes.
+const PAST_BRIEFS = 10;
+
+// The "to fix" notes of the person's PAST_BRIEFS most recent briefs, each with the
 // kind of meeting it came from. They go to the model so it can remind the
 // person of their own mistakes; api/prep.js keeps only the ones from the same
 // kind of meeting as the one being prepped.
 async function recentToFix() {
   const { data, error } = await db.from("briefs")
-    .select("brief").order("created_at", { ascending: false }).limit(10);
+    .select("brief").order("created_at", { ascending: false }).limit(PAST_BRIEFS);
   if (error) throw error;
   const past = [];
   for (const row of data) {

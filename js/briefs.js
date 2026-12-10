@@ -6,6 +6,7 @@
 // the same transcript again without the person doing anything.
 
 const MAX_FILE = 1024 * 1024;   // 1 MB
+const MAX_TRANSCRIPT = 60000;  // characters the brief uses; the same limit as MAX_TRANSCRIPT in api/brief.js
 const meetingForm = document.getElementById("meeting-form");
 const fileInput = document.getElementById("meeting-file");
 const pasteBox = document.getElementById("meeting-text");
@@ -286,7 +287,7 @@ function drawBriefPage(row) {
   brief.next_steps.forEach((s) => add(steps, "li", "", s));
 
   if (brief.transcript_cut) {
-    add(briefPage, "p", "cut", "Your transcript was very long, so only its first 60,000 characters were used.");
+    add(briefPage, "p", "cut", "Your transcript was very long, so only its first " + MAX_TRANSCRIPT.toLocaleString("en-US") + " characters were used.");
   }
   if (brief.cut_off) {
     add(briefPage, "p", "cut", "This brief was cut off because the reply reached its length limit, so the end may be missing.");
