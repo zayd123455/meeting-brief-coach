@@ -49,7 +49,74 @@ No framework and no build step: plain HTML, CSS and JavaScript, with functions o
 
 ## Tests
 
-<!-- Filled in after the final run on the live link. -->
+**Run on 9 and 10 December 2026, on the live link, after my last change to the code** (commit 08cc8e4, the user-test change). Every test ran in a fresh browser with no saved sign-in, the same as a private window, signed up as a brand-new test account. My agent wrote a script that clicks through each test, and I read the results and the screenshots. Every test from PROPOSAL.md and PRD.md is here.
+
+Two kinds of test could not be done for real, so they were faked on purpose, as PRD.md says: the AI being busy, out of credit or giving an unusable answer (the reply from my function was swapped for that error), and being offline (the browser was set offline).
+
+### From PROPOSAL.md
+
+| Test | Result | What happened |
+|---|---|---|
+| Signed out | Pass | The sign-in box and what the app does. No sources, no briefs |
+| Empty | Pass, wording changed | Coach says "Your coach knows nothing yet" with the link box. The old hint on the New brief box ("a brief works better with a few sources") was replaced by the coach line from the user test (decision 23) |
+| Loading, adding a link | Pass | "Reading the video…" with Add disabled, then the video appeared in the list with its real title |
+| Loading, a brief | Pass | "Writing your brief…" with the button disabled |
+| In use | Pass, one difference | A brief headed "Sales call", every point with a quote and a source, then next steps. It had 3 to fix and 2 went well, not 3: the instructions say "at most 3", so the AI does not pad a point that is not there |
+| Invalid input, link | Pass | `hello` and a PDF link both gave "That is not a link I can read. Try an article, a YouTube video or an Instagram post." Nothing saved |
+| Invalid input, transcript | Pass | Empty file: "That file is empty." An image: "That file is not a transcript. Use a .txt, .vtt or .md file." Over 1 MB: "That file is over 1 MB. Use a smaller transcript." Nothing sent to the AI |
+| Error, a link | Pass | A page that answers 404 gave "Could not read that page." The list stayed the same. A private Instagram post was not tried: I do not have one to test with |
+| Error, the model | Pass | Offline: "You're offline. Check your connection, then press Retry. Your transcript is kept." Back online, Retry wrote the brief. (Decision 22 replaced the proposal's one message with one per cause) |
+| Long answer | Pass | A 73,000-character transcript: the brief kept its shape and said "Your transcript was very long, so only its first 60,000 characters were used." A reply cut off by the AI's own limit never happened, so that message was not seen |
+| Granola, both tests | Not built | Cut on 9 December: Granola's API needs its $14 Business plan (PRD.md, Scope changes) |
+
+### AI test inputs from PROPOSAL.md (run again because the instructions changed)
+
+| Input | Result | What the brief said |
+|---|---|---|
+| Sales call, never asks about budget | Pass | "You agreed to filming, email, and more without checking budget or scope. Ask how he's paid for similar help before and who controls spending…", citing my own source on asking about budget |
+| Interview, rambling answer | Pass | Headed Interview: "Your first behavioral answer ran long and buried the result", quoting the start of the answer, citing the STAR-style starters |
+| Group project meeting | Pass | Headed "Other", a short brief, every source "General advice", no sales advice |
+| No source that fits (all starters off) | Pass | All six points said "General advice" |
+
+### From PRD.md
+
+| Test | Result | What happened |
+|---|---|---|
+| Starters | Pass | 20 rows, all on, each with a type, a title and a link |
+| Starter off | Pass | Still off after a reload. A brief written after switching off the four starters an earlier brief used named none of them |
+| Tabs | Pass | Prep still showing after a reload |
+| Print | Pass | Only the brief, on white, with no band or buttons |
+| Prep, empty | Pass | The box and "No prep notes yet" |
+| Prep, invalid | Pass | Empty, and 19 characters: "Tell us a bit more about the meeting first." Nothing sent |
+| Prep, loading | Pass | "Writing your prep notes…" with the button disabled |
+| Prep, in use | Pass | 5 to do (each with a source), 5 questions, 3 watch-for points from past briefs |
+| Prep, error | Pass | Offline: "You're offline. Check your connection, then press Retry. What you typed is kept." Retry wrote the notes |
+| Brief page | **Fail** | Its own page with title, type, date and the three groups side by side, but not on one screen: at 1440×900 it scrolls about 300px. I designed it with short sample notes, and real AI notes are longer. Left as it is for now |
+| Brief page, back | Pass | All briefs and the browser's back button both go back to the cards |
+| Brief page, reload | Pass | The same brief again |
+| Brief page, not found | Pass | "That brief was not found." with a link back |
+| After writing | Pass | It switched to the new brief's page |
+| Brief page, phone | Pass | At 380px: To fix, Went well, Next steps stacked, no sideways scrolling |
+| Sample transcript | Pass | "Sample loaded. Press Write my brief." The brief was titled "Sample: Sales call, never asks about budget" |
+| Sample, then my own | Pass | Titled "Pasted transcript" |
+| Source links | Pass | Starter and article titles after "From:" are links that open in a new tab |
+| Source with no link | Pass | "General advice" and a pasted-text source are plain text |
+| Error, offline | Pass | See Error, the model above. Same for Prep |
+| Error, AI unusable | Pass (faked reply) | "The AI's answer was unusable." with Retry |
+| Error, AI busy or out of credit | Pass (faked reply) | "The AI is busy right now." with Retry, and "The AI key has run out of credit." saying Retry will not help |
+| Prep keeps to the kind of meeting | Pass | With sales-call briefs saved, interview prep had no sales advice. Its watch-for points came only from past interviews, for example "Avoid long first answers that bury the result" |
+| Sample meeting | Pass | The box filled and "Sample loaded. Press Write my prep notes." showed |
+| Coach first (user test) | Pass | Tabs read Coach, Briefs, Prep, with Briefs showing |
+| Coach line, new account | Pass | "Your coach is using 20 starter sources and none of your own advice yet." Train your coach opens Coach |
+| Coach line, after adding | Pass | "Your coach is using 1 source of your own and 20 starter sources." |
+| Coach line, starter off | Pass | "Your coach is using 19 starter sources…" |
+| Coach line, nothing on | Pass | "Your coach knows nothing yet." |
+
+Also checked: sign-out brings back the signed-out page and stays after a reload; signing back in brings back the briefs; no sideways scrolling at 390px on any tab; no errors in the console apart from the ones the tests caused on purpose.
+
+**Found, not fixed:** one quote was marked "not found in your transcript" because the AI dropped a comma ("Dolores, has opinions" became "Dolores has opinions"). My quote check is strict on punctuation, so it can flag a quote that is almost exact. I would rather it flag too much than show a quote I never said.
+
+Also found: an image renamed to end in .txt gets past the file check, because the check looks at the name and the size, not what is inside. The AI would get nonsense and say so. Not fixed.
 
 ## User test
 
