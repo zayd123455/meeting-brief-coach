@@ -173,7 +173,7 @@ Ideas that came up and are not in version 1:
 
 - Full-text search over passages, once there are too many sources to send whole
 - Emailing the brief (needs Resend and a sending domain)
-- Granola for other people's accounts, not only mine
+- Granola: a brief made on its own when a meeting ends (needs the Business plan), for my account and then other people's
 - A way to correct the meeting type and write the brief again
 - A browser extension that adds the page I am on as a source
 - A domain of my own
@@ -185,6 +185,10 @@ Ideas that came up and are not in version 1:
 Recorded here with the date when something moves between version 1 and the
 Later list.
 
+- 9 Dec: Granola is cut from version 1 (decision 5). Its API keys and webhooks
+  need the Business plan, $14 a month, and my plan does not include them.
+  The two Granola tests in PROPOSAL.md are not run. Granola is on the Later
+  list.
 - 9 Dec: after the user test, Coach moves to the first tab and the New brief
   box says what the coach is using (decision 23).
 - 3 Dec: source titles in a brief link to the source (decision 20), and Prep
