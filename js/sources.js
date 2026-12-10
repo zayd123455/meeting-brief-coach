@@ -13,6 +13,7 @@ const textMsg = document.getElementById("text-msg");
 const sourceList = document.getElementById("source-list");
 const sourceMsg = document.getElementById("source-msg");
 const starterList = document.getElementById("starter-list");
+const coachCount = document.getElementById("coach-count");
 
 // The exact wording from PROPOSAL.md.
 const MSG_INVALID_LINK = "That is not a link I can read. Try an article, a YouTube video or an Instagram post.";
@@ -69,12 +70,47 @@ async function loadSources() {
     if (error) throw error;
     setMsg(sourceMsg, "", "");
     sourceLinks = new Map(data.filter((row) => row.url).map((row) => [row.title, row.url]));
+    ownCount = data.length;
     drawSources(data);
+    drawCoachLine();
   } catch (err) {
     sourceLinks = new Map();
     setMsg(sourceMsg, "Could not load your sources. Reload the page to try again.", "error");
   }
   document.dispatchEvent(new Event("sourcesloaded"));
+}
+
+// ---- The coach line on the New brief box (decision 23) ----
+// Says what the coach is using, so a new person sees they can train it
+// before they write their first brief. Built with text nodes only.
+let ownCount = null;   // how many sources of my own; null until loaded
+
+function plural(n, one, many) {
+  return n + " " + (n === 1 ? one : many);
+}
+
+function drawCoachLine() {
+  if (ownCount === null) return;
+  const starters = activeStarters().length;
+  coachCount.replaceChildren();
+  if (ownCount === 0 && starters === 0) {
+    coachCount.textContent = "Your coach knows nothing yet.";
+    return;
+  }
+  const bold = (text) => {
+    const b = document.createElement("strong");
+    b.textContent = text;
+    return b;
+  };
+  coachCount.append("Your coach is using ");
+  if (ownCount === 0) {
+    coachCount.append(bold(plural(starters, "starter source", "starter sources")), " and none of your own advice yet.");
+  } else if (starters === 0) {
+    coachCount.append(bold(plural(ownCount, "source of your own", "sources of your own")), " and no starter sources.");
+  } else {
+    coachCount.append(bold(plural(ownCount, "source of your own", "sources of your own")), " and ",
+      bold(plural(starters, "starter source", "starter sources")), ".");
+  }
 }
 
 async function removeSource(id, button) {
@@ -188,7 +224,7 @@ textForm.addEventListener("submit", async (event) => {
 });
 
 document.addEventListener("signedin", loadSources);
-document.addEventListener("signedout", () => { sourceList.replaceChildren(); sourceLinks = null; });
+document.addEventListener("signedout", () => { sourceList.replaceChildren(); sourceLinks = null; ownCount = null; });
 
 
 // ---- Starter sources and their switches ----
@@ -288,6 +324,7 @@ function drawStarter(s) {
     if (!box.checked) offIds.push(s.id);
     line.classList.toggle("off", !box.checked);
     saveOff();
+    drawCoachLine();
   });
 
   line.append(kind, title, by, label);

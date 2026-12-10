@@ -23,9 +23,9 @@
     <!-- The three tabs. Real links: each one changes the address (#briefs,
          #prep, #coach), and js/tabs.js shows the matching section. -->
     <nav class="tabs wrap" id="tabs" aria-label="Sections" hidden>
+      <a href="#coach" data-tab="coach">Coach</a>
       <a href="#briefs" data-tab="briefs">Briefs</a>
       <a href="#prep" data-tab="prep">Prep</a>
-      <a href="#coach" data-tab="coach">Coach</a>
     </nav>
   </header>
 
@@ -84,14 +84,20 @@
     </ol>
   </main>
 
-  <!-- SIGNED IN: three tabs, one column. tabs.js shows one section at a time. -->
+  <!-- SIGNED IN: three tabs (Coach, Briefs, Prep), one column. tabs.js shows one section at a time. -->
   <main class="wrap app" id="signed-in" hidden>
 
     <!-- TAB 1, BRIEFS: a meeting goes in, a brief comes out. -->
     <section class="tab" id="tab-briefs">
       <section id="meeting">
         <h2>New brief</h2>
-        <p class="hint">A brief works better with a few sources in your coach. No transcript handy? Pick one from Use a sample transcript.</p>
+        <!-- What the coach is using, filled in by js/sources.js, with a link
+             to train it (decision 23, from the user test). -->
+        <div class="coach-line">
+          <p id="coach-count">Your coach is using the starter sources.</p>
+          <a href="#coach" class="quiet-link">Train your coach</a>
+        </div>
+        <p class="hint">No transcript handy? Pick one from Use a sample transcript.</p>
 
         <form class="card composer" id="meeting-form">
           <!-- The pad's top line: its title, and the ten sample transcripts
@@ -177,7 +183,7 @@
     <!-- TAB 3, COACH: the advice the briefs are built from. -->
     <section class="tab" id="tab-coach" hidden>
       <h2>Your coach</h2>
-      <p class="hint">Add advice you trust. Paste a link, or paste the text itself.</p>
+      <p class="hint">Train your coach: add advice you trust, and every brief and prep note uses it. Paste a link, or paste the text itself.</p>
 
       <div class="sheet">
       <form id="link-form">

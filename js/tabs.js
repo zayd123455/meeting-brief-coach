@@ -1,9 +1,10 @@
-// The tabs: Briefs, Prep, Coach, plus one brief on its own page. The address
+// The tabs: Coach, Briefs, Prep, plus one brief on its own page. The address
 // decides what shows (#briefs, #prep, #coach, or #brief/<id>), so a reload
 // keeps the place and the back button works. No hash, or a hash we do not
-// know, means Briefs.
+// know, means Briefs: pasting a transcript is the main thing people come to
+// do, so that is where they land, even though Coach is the first tab.
 
-const TAB_NAMES = ["briefs", "prep", "coach"];
+const TAB_NAMES = ["coach", "briefs", "prep"];
 
 // Which section the address asks for: a tab name, or "brief" for #brief/<id>.
 function currentSection() {
