@@ -1,0 +1,7 @@
+# Keys stay in Vercel settings, never in the repo.
+.env
+.env.*
+.vercel
+# Mac and Node clutter
+.DS_Store
+node_modules
