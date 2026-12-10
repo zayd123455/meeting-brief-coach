@@ -21,6 +21,12 @@ step. I have to open any file at my demo and explain it.
   values outside `:root` in `css/app.css`.
 - Pin the exact version of anything loaded from a CDN, and name it in the
   README with the job it does.
+- Before writing a function, search the repo for one that already does the
+  job. The helpers `api/brief.js` and `api/prep.js` share live in
+  `api/brief.js` and are imported, never copied. (Added 10 December: a review
+  found `fail()` written twice, once in each file.)
+- A number that sets a limit (how many, how long, how big) is a named `const`
+  at the top of its file, with a comment saying what it limits.
 
 ## Never
 
