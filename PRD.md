@@ -105,6 +105,27 @@ pushed everything else down.
 | Prep keeps to the kind of meeting | With sales-call briefs as my most recent ones, ask Prep about an interview | No reminder or to-do about budget, scoping or closing a sale. "Watch for" only has points from past interviews, or is empty |
 | Sample meeting | On Prep, pick "Sales call: second call with a gym owner" from Use a sample meeting | The description fills the box and "Sample loaded. Press Write my prep notes." shows under it |
 
+## User test, 9 December
+
+Naqib used the live link while I watched, without my help. He went straight
+to the New brief box and uploaded his transcripts. He did not know he could
+train the coach with his own advice: Coach was the last tab, and nothing on
+the New brief box pointed to it.
+
+| # | Question | What the test showed | My decision | Why |
+|---|---|---|---|---|
+| 23 | Where does a new person learn they can train the coach? | Naqib never opened Coach, so his briefs used only the starters | Coach becomes the **first** tab (Coach, Briefs, Prep), and the New brief box shows a line saying what the coach is using, with a **Train your coach** link. The app still opens on Briefs | Training the coach is what makes it yours, so it should come first. Pasting a transcript is still the main thing people come to do, so that is where they land |
+
+### New states and their tests (user test)
+
+| State | Test: what I do | What I should see |
+|---|---|---|
+| Coach first | Sign in | The tabs read Coach, Briefs, Prep, and Briefs is the one showing, with the New brief box |
+| Coach line, new account | Sign in with a new account, open Briefs | Above the box: "Your coach is using 20 starter sources and none of your own advice yet." and a Train your coach link. Clicking it opens the Coach tab |
+| Coach line, after adding | Add one source on Coach, then open Briefs | "Your coach is using 1 source of your own and 20 starter sources." |
+| Coach line, starter off | Switch one starter off, then open Briefs | The line says 19 starter sources |
+| Coach line, nothing on | Switch every starter off with no sources of my own | "Your coach knows nothing yet." with the Train your coach link |
+
 ## What version 1 does
 
 1. Sign up and sign in with email and password. Signed out, a visitor sees
@@ -164,6 +185,8 @@ Ideas that came up and are not in version 1:
 Recorded here with the date when something moves between version 1 and the
 Later list.
 
+- 9 Dec: after the user test, Coach moves to the first tab and the New brief
+  box says what the coach is using (decision 23).
 - 3 Dec: source titles in a brief link to the source (decision 20), and Prep
   gets four sample meetings (decision 21).
 - 3 Dec: the sample transcripts move onto the New brief box as a dropdown

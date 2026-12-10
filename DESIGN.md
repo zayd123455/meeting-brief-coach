@@ -225,6 +225,25 @@ pass replaces the fifth pass where they disagree.
 - Kept from the fifth pass: the ruled pad, the stamp, the drawn tick and arrow,
   "From:" lines, no mono capitals, starters grouped, Coach sections on sheets.
 
+## Seventh pass (9 December): the coach comes first
+
+From the user test (decision 23 in PRD.md).
+
+- **Tabs:** Coach, Briefs, Prep, in that order, the same plain words on the
+  band. With no address the app still opens on Briefs.
+- **The coach line** sits on the Briefs tab between "New brief" and the pad,
+  in place of the old first hint. It is one row on a white `--surface` card
+  with a 1px `--line` border and an 8px radius, 12px by 16px of padding: on
+  the left, in `--ink`, "Your coach is using **20 starter sources** and none
+  of your own advice yet." with the counts in bold; on the right, a
+  **Train your coach** link that looks like the quiet sample select (white,
+  `--line` border, 8px radius, `--ink` text, the border turning `--muted` on
+  hover). On a phone the link drops under the sentence.
+- The hint under it keeps only "No transcript handy? Pick one from Use a
+  sample transcript."
+- **Coach tab hint:** "Train your coach: add advice you trust, and every brief
+  and prep note uses it. Paste a link, or paste the text itself."
+
 ## States
 
 Every state in PROPOSAL.md has a designed look: signed out, empty ("Your coach
