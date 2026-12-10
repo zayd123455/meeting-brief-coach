@@ -17,20 +17,27 @@ const POLL_LIMIT = 30;      // give up after about 45 seconds
 
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
-// One GET to Supadata. Returns { status, data }. Throws on a network error.
+// One GET to Supadata. Returns { status, data }: data is read only when
+// response.ok, and status is 0 when the request itself failed (no network,
+// or no answer within 20 seconds).
 // Supadata's free plan allows one request a second and answers 429 to a
 // second one inside that second. So on a 429 we wait a little over a second
 // and try once more before giving up.
 async function ask(path, key) {
   for (let attempt = 1; ; attempt++) {
-    const response = await fetch(API + path, {
-      headers: { "x-api-key": key },
-      signal: AbortSignal.timeout(20000)
-    });
-    if (response.status === 429 && attempt === 1) { await wait(1200); continue; }
-    let data = null;
-    try { data = await response.json(); } catch (err) { /* no JSON body */ }
-    return { status: response.status, data };
+    try {
+      const response = await fetch(API + path, {
+        headers: { "x-api-key": key },
+        signal: AbortSignal.timeout(20000)
+      });
+      if (response.status === 429 && attempt === 1) { await wait(1200); continue; }
+      if (!response.ok) return { status: response.status, data: null };
+      let data = null;
+      try { data = await response.json(); } catch (err) { /* no JSON body */ }
+      return { status: response.status, data };
+    } catch (err) {
+      return { status: 0, data: null };
+    }
   }
 }
 
@@ -129,6 +136,7 @@ export async function readVideo(url, type) {
   if (!source) {
     // Say why, as far as the status code tells us.
     let code = "NOTHING";                                     // no speech, or a private post
+    if (seen.transcript === 0) code = "UNREACHABLE";          // the service did not answer
     if (seen.transcript === 401 || seen.transcript === 403) code = "KEY_REFUSED";
     if (seen.transcript === 402 || seen.transcript === 429) code = "LIMIT";
     throw Object.assign(new Error("nothing to read"), { code, seen });
